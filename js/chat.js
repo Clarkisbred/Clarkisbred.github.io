@@ -1,5 +1,4 @@
 (function() {
-  const OR_KEY    = window.BREDUCK_CONFIG.GROQ_KEY;
   const OR_MODELS = [
     'llama-3.3-70b-versatile',
     'llama-3.1-70b-versatile',
@@ -8,8 +7,6 @@
   ];
   let llmSlot = 0;
   function pickLLM() { return OR_MODELS[llmSlot % OR_MODELS.length]; }
-  const OR_URL = 'https://api.groq.com/openai/v1/chat/completions';
-
   const SB_URL   = window.BREDUCK_CONFIG.SUPABASE_URL;
   const SB_KEY   = window.BREDUCK_CONFIG.SUPABASE_KEY;
   const CHAT_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
@@ -367,20 +364,15 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     try {
       let data, attempts = 0;
       while (attempts < OR_MODELS.length) {
-        const res = await fetch(OR_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OR_KEY },
-          body: JSON.stringify({
-            model: pickLLM(),
-            messages: [
-              { role: 'system', content: SYSTEM_PROMPT(duckName || 'friend', sessionStorage.getItem('breduck-admin') === '1', pastMemory) },
-              ...chatLog
-            ],
-            max_tokens: 700,
-            temperature: 0.88
-          })
+        data = await window.breduckApi('chat-completion', {
+          model: pickLLM(),
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT(duckName || 'friend', sessionStorage.getItem('breduck-admin') === '1', pastMemory) },
+            ...chatLog
+          ],
+          max_tokens: 700,
+          temperature: 0.88
         });
-        data = await res.json();
         if (data.error && (data.error.code === 503 || data.error.code === 404 || /provider|unavailable|overload|no endpoints/i.test(data.error.message || ''))) {
           llmSlot++; attempts++; continue;
         }
@@ -421,6 +413,10 @@ You adapt completely to what the conversation calls for — daily help, fun fact
   const logBackdrop = document.getElementById('bdHistoryOverlay');
   const logScroll   = document.getElementById('bdHistoryBody');
   const logCloseBtn = document.getElementById('bdHistoryClose');
+  function escapeHistoryText(value) {
+    return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   logCloseBtn.addEventListener('click', () => { logBackdrop.style.opacity='0'; logBackdrop.style.pointerEvents='none'; });
   logBackdrop.addEventListener('click', e => { if (e.target === logBackdrop) { logBackdrop.style.opacity='0'; logBackdrop.style.pointerEvents='none'; } });
 
@@ -430,13 +426,8 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     logScroll.innerHTML = '<div style="text-align:center;padding:2rem 0;color:var(--text3,#888);font-size:0.85rem;">Loading conversations…</div>';
     try {
       // Try with bot_id first; fall back to without it if the column doesn't exist
-      let res = await fetch(SB_URL + '/rest/v1/' + CHAT_LOG_TABLE + '?select=session_id,user_name,created_at,bot_id&order=created_at.desc', { headers: CHAT_HEADS });
-      let rows = await res.json();
-      // If bot_id column doesn't exist, Supabase returns an error object — retry without it
-      if (!Array.isArray(rows)) {
-        res = await fetch(SB_URL + '/rest/v1/' + CHAT_LOG_TABLE + '?select=session_id,user_name,created_at&order=created_at.desc', { headers: CHAT_HEADS });
-        rows = await res.json();
-      }
+      const rows = await window.breduckAdminRequest('admin-history-list', {});
+      if (rows.error) throw new Error(rows.error.message || 'Chat history request failed');
       if (!Array.isArray(rows) || !rows.length) { logScroll.innerHTML = '<div style="text-align:center;padding:2rem 0;color:var(--text3,#888);">No conversations yet.</div>'; return; }
       const seen = {}; const sessions = [];
       rows.forEach(r => { if (!seen[r.session_id]) { seen[r.session_id] = true; sessions.push(r); } });
@@ -454,7 +445,7 @@ You adapt completely to what the conversation calls for — daily help, fun fact
         const btn = document.createElement('button');
         btn.style.cssText = 'width:100%;text-align:left;background:var(--bg2,#f5f5f5);border:2px solid ' + accent + ';border-radius:8px;padding:0.75rem 1rem;margin-bottom:0.5rem;cursor:pointer;font-family:inherit;font-size:0.85rem;color:var(--text,#111);display:flex;align-items:center;justify-content:space-between;transition:background 0.15s;';
         const date = new Date(s.created_at).toLocaleString();
-        btn.innerHTML = '<div style="display:flex;align-items:center;gap:0.5rem;">' + icon + '<div><div style="display:flex;align-items:center;gap:0.4rem;"><strong>' + (s.user_name || 'Anonymous') + '</strong><span style="font-size:0.6rem;background:' + accent + ';color:#111;padding:0.1rem 0.4rem;border-radius:20px;font-weight:700;">' + bot + '</span></div><div style="font-size:0.68rem;color:var(--text3,#888);margin-top:0.15rem;">' + date + '</div></div></div><span style="color:' + dark + ';">View →</span>';
+        btn.innerHTML = '<div style="display:flex;align-items:center;gap:0.5rem;">' + icon + '<div><div style="display:flex;align-items:center;gap:0.4rem;"><strong>' + escapeHistoryText(s.user_name || 'Anonymous') + '</strong><span style="font-size:0.6rem;background:' + accent + ';color:#111;padding:0.1rem 0.4rem;border-radius:20px;font-weight:700;">' + bot + '</span></div><div style="font-size:0.68rem;color:var(--text3,#888);margin-top:0.15rem;">' + date + '</div></div></div><span style="color:' + dark + ';">View →</span>';
         btn.addEventListener('mouseenter', () => btn.style.background = 'color-mix(in srgb,' + accent + ' 18%,white)');
         btn.addEventListener('mouseleave', () => btn.style.background = 'var(--bg2,#f5f5f5)');
         btn.addEventListener('click', () => peekNest(s.session_id, s.user_name, isSp));
@@ -470,8 +461,8 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     const botName = isSp ? 'Shrimpy' : 'BreDucky';
     logScroll.innerHTML = '<div style="text-align:center;padding:2rem 0;color:var(--text3,#888);font-size:0.85rem;">Loading…</div>';
     try {
-      const res = await fetch(SB_URL + '/rest/v1/' + CHAT_LOG_TABLE + '?session_id=eq.' + sid + '&order=created_at.asc', { headers: CHAT_HEADS });
-      const rows = await res.json();
+      const rows = await window.breduckAdminRequest('admin-history-detail', { sessionId: sid });
+      if (rows.error) throw new Error(rows.error.message || 'Chat history request failed');
       logScroll.innerHTML = '';
       const back = document.createElement('button');
       back.style.cssText = 'font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3,#888);background:none;border:none;cursor:pointer;font-family:inherit;padding:0 0 0.8rem;display:flex;align-items:center;gap:0.3rem;';
@@ -480,17 +471,17 @@ You adapt completely to what the conversation calls for — daily help, fun fact
       logScroll.appendChild(back);
       const titleBar = document.createElement('div');
       titleBar.style.cssText = 'display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;';
-      titleBar.innerHTML = icon + '<div><div style="font-family:Plus Jakarta Sans,serif;font-size:1rem;color:var(--text,#111);">' + (name || 'Anonymous') + '\u2019s chat with ' + botName + '</div><div style="font-size:0.65rem;color:var(--text3,#888);margin-top:0.1rem;">' + rows.length + ' message' + (rows.length !== 1 ? 's' : '') + '</div></div><span style="margin-left:auto;font-size:0.6rem;background:' + accent + ';color:#111;padding:0.2rem 0.5rem;border-radius:20px;font-weight:700;">' + botName + '</span>';
+      titleBar.innerHTML = icon + '<div><div style="font-family:Plus Jakarta Sans,serif;font-size:1rem;color:var(--text,#111);">' + escapeHistoryText(name || 'Anonymous') + '\u2019s chat with ' + botName + '</div><div style="font-size:0.65rem;color:var(--text3,#888);margin-top:0.1rem;">' + rows.length + ' message' + (rows.length !== 1 ? 's' : '') + '</div></div><span style="margin-left:auto;font-size:0.6rem;background:' + accent + ';color:#111;padding:0.2rem 0.5rem;border-radius:20px;font-weight:700;">' + botName + '</span>';
       logScroll.appendChild(titleBar);
       const chat = document.createElement('div');
       chat.style.cssText = 'display:flex;flex-direction:column;gap:0.6rem;';
       rows.forEach(r => {
         const um = document.createElement('div');
         um.style.cssText = 'padding:0.5rem 0.8rem;border-radius:10px;font-size:0.82rem;line-height:1.55;max-width:85%;background:' + accent + ';color:#111;align-self:flex-end;white-space:pre-wrap;word-break:break-word;';
-        um.innerHTML = '<div style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:0.15rem;opacity:0.6;">' + (r.user_name || 'User') + '</div>' + r.user_message;
+        um.innerHTML = '<div style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:0.15rem;opacity:0.6;">' + escapeHistoryText(r.user_name || 'User') + '</div>' + escapeHistoryText(r.user_message);
         const bm = document.createElement('div');
         bm.style.cssText = 'padding:0.5rem 0.8rem;border-radius:10px;font-size:0.82rem;line-height:1.55;max-width:85%;background:var(--bg2,#f5f5f5);border:2px solid ' + accent + ';color:var(--text,#111);align-self:flex-start;white-space:pre-wrap;word-break:break-word;';
-        bm.innerHTML = '<div style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:0.15rem;color:' + dark + ';">' + botName + '</div>' + r.bot_reply;
+        bm.innerHTML = '<div style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;margin-bottom:0.15rem;color:' + dark + ';">' + botName + '</div>' + escapeHistoryText(r.bot_reply);
         chat.appendChild(um); chat.appendChild(bm);
       });
       logScroll.appendChild(chat);
@@ -520,17 +511,12 @@ You adapt completely to what the conversation calls for — daily help, fun fact
         form.append('file', blob, 'audio.webm');
         form.append('model', 'whisper-large-v3');
         try {
-          const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + OR_KEY },
-            body: form
-          });
-          const data = await res.json();
+          const data = await window.breduckApi('audio-transcription', form);
           if (data.text) {
             inputEl.value = data.text;
             inputEl.dispatchEvent(new Event('input'));
             launchBread();
-          }
+          } else if (data.error) console.error('Transcription failed:', data.error.message);
         } catch(e) { console.error('transcription failed', e); }
       };
       mediaRecorder.start();

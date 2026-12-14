@@ -1,0 +1,18 @@
+# Supabase setup
+
+The website calls the already-deployed `ai-proxy` and `admin-actions` Edge Functions. They read `GROQ_API_KEY` and `BREDUCK_ADMIN_PASSWORD` from Supabase secrets. The static site must not contain either secret or a service-role key.
+
+1. In the Supabase Dashboard for this project, open **Edge Functions → Secrets** and confirm these names exist:
+   - `GROQ_API_KEY`
+   - `BREDUCK_ADMIN_PASSWORD`
+2. From the repository root, link the Supabase CLI to project `fnkqhzlqyywxqbeqgqfn` if it is not already linked:
+   ```sh
+   supabase login
+   supabase link --project-ref fnkqhzlqyywxqbeqgqfn
+   ```
+3. Apply the database changes for rate limits and atomic like counts. Anonymous message submissions use the existing `submit_anon_message` RPC:
+   ```sh
+   supabase db push --remote
+   ```
+
+The website's public config contains only the Supabase URL and anon key. Keep all private values in Supabase Edge Function secrets; GitHub Pages publishes every browser asset publicly.

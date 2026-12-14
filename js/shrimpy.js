@@ -1,5 +1,4 @@
 (function() {
-  const OR_KEY    = window.BREDUCK_CONFIG.GROQ_KEY;
   const OR_MODELS = [
     'llama-3.3-70b-versatile',
     'llama-3.1-70b-versatile',
@@ -8,8 +7,6 @@
   ];
   let llmSlot = 0;
   function pickLLM() { return OR_MODELS[llmSlot % OR_MODELS.length]; }
-  const OR_URL = 'https://api.groq.com/openai/v1/chat/completions';
-
   const SB_URL   = window.BREDUCK_CONFIG.SUPABASE_URL;
   const SB_KEY   = window.BREDUCK_CONFIG.SUPABASE_KEY;
   const SP_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
@@ -299,20 +296,15 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
     try {
       let data, attempts = 0;
       while (attempts < OR_MODELS.length) {
-        const res = await fetch(OR_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + OR_KEY },
-          body: JSON.stringify({
-            model: pickLLM(),
-            messages: [
-              { role: 'system', content: SP_SYSTEM(spName || 'stranger', sessionStorage.getItem('breduck-admin') === '1', spMemory) },
-              ...spLog
-            ],
-            max_tokens: 700,
-            temperature: 0.92
-          })
+        data = await window.breduckApi('chat-completion', {
+          model: pickLLM(),
+          messages: [
+            { role: 'system', content: SP_SYSTEM(spName || 'stranger', sessionStorage.getItem('breduck-admin') === '1', spMemory) },
+            ...spLog
+          ],
+          max_tokens: 700,
+          temperature: 0.92
         });
-        data = await res.json();
         if (data.error && (data.error.code === 503 || data.error.code === 404 || /provider|unavailable|overload|no endpoints/i.test(data.error.message || ''))) {
           llmSlot++; attempts++; continue;
         }

@@ -403,36 +403,41 @@ loadVideos();
   }
 
   async function updateLikeInDB(id, delta) {
-    try {
-      const getRes = await fetch(SUPABASE_URL + '/rest/v1/' + TABLE + '?id=eq.' + id + '&select=likes', { headers: HEADERS });
-      const rows = await getRes.json();
-      const current = (rows[0]?.likes) || 0;
-      const newVal = Math.max(0, current + delta);
-      await fetch(SUPABASE_URL + '/rest/v1/' + TABLE + '?id=eq.' + id, {
-        method: 'PATCH',
-        headers: Object.assign({}, HEADERS, { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify({ likes: newVal })
-      });
-    } catch(e) {}
+    const result = await window.breduckApi('like-message', {
+      messageId: id,
+      visitorId: getVisitorId(),
+      liked: delta > 0
+    });
+    if (result.error || !Number.isInteger(result.likes)) {
+      throw new Error(result.error?.message || 'Supabase returned an invalid like count');
+    }
+    return result.likes;
   }
 
   async function insertMessage(text) {
-    const url = SUPABASE_URL + '/rest/v1/' + TABLE;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { ...HEADERS, 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ message: text })
+    const result = await window.breduckApi('send-anonymous', {
+      message: text,
+      visitorId: getVisitorId()
     });
-    if (!res.ok) {
-      const err = await res.text();
-      console.error('Supabase insert error:', res.status, err);
-      throw new Error('insert failed: ' + err);
-    }
-    console.log('Message saved to Supabase');
+    if (result.error) throw new Error(result.error.message || 'Anonymous message insert failed');
   }
 
   function getLastSend() {
     try { return parseInt(localStorage.getItem(LAST_SEND_KEY) || '0', 10); } catch(e) { return 0; }
+  }
+  function getVisitorId() {
+    const key = 'breduck-anon-visitor';
+    let visitorId = localStorage.getItem(key) || '';
+    if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
+      visitorId = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+          const random = Math.random() * 16 | 0;
+          return (character === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
+        });
+      localStorage.setItem(key, visitorId);
+    }
+    return visitorId;
   }
   function setLastSend(ts) {
     try { localStorage.setItem(LAST_SEND_KEY, String(ts)); } catch(e) {} 
@@ -449,7 +454,7 @@ loadVideos();
   function makeAnonCard(msg, num, id, dbLikes, isTopLiked) {
     const cardKey  = 'liked-' + (id || num);
     const isLiked  = localStorage.getItem(cardKey) === '1';
-    let likesCount = typeof dbLikes === 'number' ? dbLikes : 0;
+    let likesCount = typeof dbLikes === 'number' ? Math.max(0, dbLikes) : 0;
 
     const card = document.createElement('div');
     card.className = 'anon-card' + (isTopLiked ? ' top-liked' : '');
@@ -460,6 +465,7 @@ loadVideos();
 
     const topBadge = isTopLiked ? '<span class="anon-top-badge">Top liked</span>' : '';
     const heartIcon = (liked) => `<svg viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+    const likesLabel = () => `${likesCount} ${likesCount === 1 ? 'like' : 'likes'}`;
 
     card.innerHTML = `
       <div class="anon-card-label">Breduck's Anonymous #${num}${topBadge}</div>
@@ -467,30 +473,48 @@ loadVideos();
       <div class="anon-card-footer">
         <div class="anon-pfp">${pfpHtml}</div>
         <span class="anon-pfp-label">Breduck's Pond</span>
-        <button class="anon-like-btn${isLiked ? ' liked' : ''}" aria-label="Like">
+        <button class="anon-like-btn${isLiked ? ' liked' : ''}" aria-label="${likesLabel()}" aria-pressed="${isLiked}">
           <span class="like-heart">${heartIcon(isLiked)}</span>
-          <span class="like-num">${likesCount > 0 ? likesCount : ''}</span>
+          <span class="like-num">${likesCount}</span>
         </button>
       </div>`;
 
-    card.querySelector('.anon-like-btn').addEventListener('click', async e => {
+    const likeButton = card.querySelector('.anon-like-btn');
+    const setLikeState = liked => {
+      likeButton.classList.toggle('liked', liked);
+      likeButton.querySelector('.like-heart').innerHTML = heartIcon(liked);
+      likeButton.querySelector('.like-num').textContent = likesCount;
+      likeButton.setAttribute('aria-label', likesLabel());
+      likeButton.setAttribute('aria-pressed', String(liked));
+    };
+
+    likeButton.addEventListener('click', async e => {
       e.stopPropagation();
-      const btn = e.currentTarget;
+      if (likeButton.disabled) return;
       const already = localStorage.getItem(cardKey) === '1';
-      if (already) {
-        likesCount = Math.max(0, likesCount - 1);
-        localStorage.removeItem(cardKey);
-        btn.classList.remove('liked');
-        btn.querySelector('.like-heart').innerHTML = heartIcon(false);
-        if (id) updateLikeInDB(id, -1);
-      } else {
-        likesCount++;
-        localStorage.setItem(cardKey, '1');
-        btn.classList.add('liked');
-        btn.querySelector('.like-heart').innerHTML = heartIcon(true);
-        if (id) updateLikeInDB(id, 1);
+      const previousCount = likesCount;
+      const nextLiked = !already;
+      likesCount = Math.max(0, likesCount + (nextLiked ? 1 : -1));
+      if (nextLiked) localStorage.setItem(cardKey, '1');
+      else localStorage.removeItem(cardKey);
+      setLikeState(nextLiked);
+
+      if (id) {
+        likeButton.disabled = true;
+        try {
+          likesCount = await updateLikeInDB(id, nextLiked ? 1 : -1);
+          setLikeState(nextLiked);
+        } catch (error) {
+          console.error('Like update failed:', error);
+          likesCount = previousCount;
+          if (already) localStorage.setItem(cardKey, '1');
+          else localStorage.removeItem(cardKey);
+          setLikeState(already);
+          showSentToast('Could not update this heart. Please try again.', true);
+        } finally {
+          likeButton.disabled = false;
+        }
       }
-      btn.querySelector('.like-num').textContent = likesCount > 0 ? likesCount : '';
     });
 
     const delBtn = document.createElement('button');
@@ -503,10 +527,13 @@ loadVideos();
       if (!confirm('Delete this anonymous message?')) return;
       if (id) {
         try {
-          await fetch(SUPABASE_URL + '/rest/v1/' + TABLE + '?id=eq.' + id, {
-            method: 'DELETE', headers: HEADERS
-          });
-        } catch(err) { console.error('Delete failed:', err); }
+          const result = await window.breduckAdminRequest('admin-delete-message', { messageId: id });
+          if (result.error) throw new Error(result.error.message || 'Delete failed');
+        } catch(err) {
+          console.error('Delete failed:', err);
+          showSentToast('Could not delete this message. Please try again.', true);
+          return;
+        }
       }
       await refreshMessages();
       anonIndex = Math.max(0, Math.min(anonIndex, anonMessages.length - 1));
