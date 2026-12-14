@@ -10,8 +10,8 @@ import {
 const focusAreas = [
   {
     number: '01',
-    name: 'Backend Development',
-    description: 'My primary area of focus.',
+    name: 'Frontend & Backend',
+    description: 'Building user interfaces and server-side systems.',
     Icon: Server,
   },
   {
@@ -64,8 +64,8 @@ function App() {
               </h2>
               <p>
                 Hi, I’m Clark Hilario—aka BreDuck. I study Computer Science at
-                Ateneo de Davao University and focus on backend development,
-                databases, and web technologies.
+                Ateneo de Davao University and focus on frontend and backend
+                development, databases, and web technologies.
               </p>
               <div className="resume-overview">
                 <div className="resume-block">
@@ -83,9 +83,8 @@ function App() {
                 <div className="resume-block">
                   <h3 className="resume-heading">Areas of focus</h3>
                   <ul className="resume-focus-list">
-                    <li>Backend development</li>
+                    <li>Frontend and backend development</li>
                     <li>Databases and SQL</li>
-                    <li>Web development</li>
                   </ul>
                 </div>
               </div>
