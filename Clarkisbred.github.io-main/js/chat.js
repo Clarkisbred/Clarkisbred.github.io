@@ -480,7 +480,7 @@ You adapt completely to what the conversation calls for — daily help, fun fact
       logScroll.appendChild(back);
       const titleBar = document.createElement('div');
       titleBar.style.cssText = 'display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;';
-      titleBar.innerHTML = icon + '<div><div style="font-family:Plus Jakarta Sans,serif;font-size:1rem;color:var(--text,#111);">' + (name || 'Anonymous') + '\u2019s chat with ' + botName + '</div><div style="font-size:0.65rem;color:var(--text3,#888);margin-top:0.1rem;">' + rows.length + ' message' + (rows.length !== 1 ? 's' : '') + '</div></div><span style="margin-left:auto;font-size:0.6rem;background:' + accent + ';color:#111;padding:0.2rem 0.5rem;border-radius:20px;font-weight:700;">' + botName + '</span>';
+      titleBar.innerHTML = icon + '<div><div style="font-family:Plus Jakarta Sans,serif;font-size:1rem;color:var(--text,#111);">' + (name || 'Anonymous') + botName + '</div><div style="font-size:0.65rem;color:var(--text3,#888);margin-top:0.1rem;">' + rows.length + ' message' + (rows.length !== 1 ? 's' : '') + '</div></div><span style="margin-left:auto;font-size:0.6rem;background:' + accent + ';color:#111;padding:0.2rem 0.5rem;border-radius:20px;font-weight:700;">' + botName + '</span>';
       logScroll.appendChild(titleBar);
       const chat = document.createElement('div');
       chat.style.cssText = 'display:flex;flex-direction:column;gap:0.6rem;';

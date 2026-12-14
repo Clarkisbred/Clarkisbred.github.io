@@ -44,7 +44,7 @@ async function loadMemory(sessionId: unknown, userName: unknown, botId: unknown)
   return jsonResponse(await response.json());
 }
 
-async function checkRateLimit(request: Request, bucket: string, limit: number, windowSeconds: number) {
+async function consumeEdgeRequestLimit(request: Request, bucket: string, limit: number, windowSeconds: number) {
   const url = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !serviceKey) throw new Error('Supabase server secrets are not configured.');
@@ -80,20 +80,20 @@ Deno.serve(async (request) => {
     if (request.headers.get('content-type')?.includes('application/json')) {
       const body = await request.json();
       if (body.action === 'memory') {
-        if (!await checkRateLimit(request, 'ai', 60, 60)) {
+        if (!await consumeEdgeRequestLimit(request, 'ai', 60, 60)) {
           return jsonResponse({ error: 'Too many requests. Please wait a minute and try again.' }, 429);
         }
         return await loadMemory(body.session_id, body.user_name, body.bot_id);
       }
       if (body.action !== 'chat') return jsonResponse({ error: 'Invalid AI request.' }, 400);
-      if (!await checkRateLimit(request, 'ai', 30, 60)) {
+      if (!await consumeEdgeRequestLimit(request, 'ai', 30, 60)) {
         return jsonResponse({ error: 'Too many requests. Please wait a minute and try again.' }, 429);
       }
       return await chatCompletion(body);
     }
 
     if (request.headers.get('content-type')?.includes('multipart/form-data')) {
-      if (!await checkRateLimit(request, 'ai', 30, 60)) {
+      if (!await consumeEdgeRequestLimit(request, 'ai', 30, 60)) {
         return jsonResponse({ error: 'Too many requests. Please wait a minute and try again.' }, 429);
       }
       const apiKey = Deno.env.get('GROQ_API_KEY');

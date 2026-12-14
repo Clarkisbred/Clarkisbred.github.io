@@ -1,4 +1,11 @@
-const corsHeaders = {
+declare namespace Deno {
+  const env: {
+    get(name: string): string | undefined;
+  };
+  function serve(handler: (request: Request) => Response | Promise<Response>): void;
+}
+
+const adminCorsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
