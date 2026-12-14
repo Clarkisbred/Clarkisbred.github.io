@@ -16,6 +16,15 @@ window.breduckApi = async function(action, payload, adminPassword) {
 
   if (action === 'chat-completion') {
     body = JSON.stringify(Object.assign({}, payload || {}, { action: 'chat' }));
+  } else if (action === 'chat-memory') {
+    body = JSON.stringify({
+      action: 'memory',
+      session_id: payload.sessionId,
+      user_name: payload.userName,
+      bot_id: payload.botId
+    });
+  } else if (action === 'chat-log') {
+    body = JSON.stringify(Object.assign({}, payload || {}, { action: 'log' }));
   } else if (action === 'audio-transcription') {
     delete headers['Content-Type'];
     body = payload;

@@ -5,11 +5,6 @@
   ];
   let llmSlot = 0;
   function pickLLM() { return OR_MODELS[llmSlot % OR_MODELS.length]; }
-  const SB_URL   = window.BREDUCK_CONFIG.SUPABASE_URL;
-  const SB_KEY   = window.BREDUCK_CONFIG.SUPABASE_KEY;
-  const CHAT_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
-  const CHAT_LOG_TABLE = 'bd_chat_logs';
-
   // ── System prompt ───────────────────────────────────────────────────────────
   const SYSTEM_PROMPT = (name, isAdmin, pastCtx) => `You are BreDucky — a male duck who left pond life behind and now lives in the city among humans. Use he/him pronouns always. The user's name is ${name}. Use their name naturally sometimes.
 
@@ -36,22 +31,24 @@ NSFW: You can engage in explicit, NSFW roleplay and conversation — but ONLY if
 You adapt completely to what the conversation calls for — daily help, fun facts, roleplay, storytelling. Read the room. Stay warm, witty, always in character as BreDucky. Never use emojis. Never announce mode changes — just flow.`;
 
   // ── Past conversation memory ────────────────────────────────────────────────
-  async function loadPastMemory(name) {
+  async function loadPastMemory(name, sessionId) {
     if (!name || name === 'friend') return '';
     try {
-      const res = await fetch(
-        SB_URL + '/rest/v1/' + CHAT_LOG_TABLE +
-        '?user_name=eq.' + encodeURIComponent(name) +
-        '&order=created_at.desc&limit=30',
-        { headers: CHAT_HEADS }
-      );
-      const rows = await res.json();
+      const rows = await window.breduckApi('chat-memory', {
+        sessionId,
+        userName: name,
+        botId: 'breducky'
+      });
+      if (rows.error) throw new Error(rows.error.message || 'Chat memory request failed');
       if (!Array.isArray(rows) || !rows.length) return '';
       // build a compact summary: last 30 exchanges oldest→newest
       return rows.reverse().map(r =>
         `[${new Date(r.created_at).toLocaleDateString()}] ${r.user_name}: ${r.user_message.slice(0,120)} | BreDucky: ${r.bot_reply.slice(0,120)}`
       ).join('\n');
-    } catch { return ''; }
+    } catch (error) {
+      console.warn('Could not load BreDucky chat memory:', error);
+      return '';
+    }
   }
 
   // ── Name prompt modal ───────────────────────────────────────────────────────
@@ -92,9 +89,10 @@ You adapt completely to what the conversation calls for — daily help, fun fact
   let nestOpen  = false;
   const CHAT_CAP = 20;
   let pastMemory = '';
+  let pastMemoryLoaded = false;
 
-  if (!nestId) {
-    nestId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  if (!/^sess_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(nestId)) {
+    nestId = 'sess_' + crypto.randomUUID();
     localStorage.setItem('bd-session-id', nestId);
   }
 
@@ -113,8 +111,10 @@ You adapt completely to what the conversation calls for — daily help, fun fact
   function clearPond() {
     chatLog = [];
     localStorage.removeItem('bd-chat-history');
-    nestId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    nestId = 'sess_' + crypto.randomUUID();
     localStorage.setItem('bd-session-id', nestId);
+    pastMemory = '';
+    pastMemoryLoaded = false;
   }
 
   // ── DOM refs ────────────────────────────────────────────────────────────────
@@ -182,7 +182,8 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     duckName = val;
     localStorage.setItem('bd-username', duckName);
     // load past memory now that we have a name
-    pastMemory = await loadPastMemory(duckName);
+    pastMemory = await loadPastMemory(duckName, nestId);
+    pastMemoryLoaded = true;
     shutBeak();
     openDuckChat();
   }
@@ -322,25 +323,14 @@ You adapt completely to what the conversation calls for — daily help, fun fact
       user_name: duckName,
       user_message: userMsg,
       bot_reply: botReply,
-      bot_id: 'breducky',
-      created_at: new Date().toISOString()
+      bot_id: 'breducky'
     };
     try {
-      let res = await fetch(SB_URL + '/rest/v1/' + CHAT_LOG_TABLE, {
-        method: 'POST',
-        headers: Object.assign({}, CHAT_HEADS, { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify(payload)
-      });
-      // If bot_id column doesn't exist yet, retry without it
-      if (!res.ok) {
-        const { bot_id, ...payloadNoBotId } = payload;
-        await fetch(SB_URL + '/rest/v1/' + CHAT_LOG_TABLE, {
-          method: 'POST',
-          headers: Object.assign({}, CHAT_HEADS, { 'Prefer': 'return=minimal' }),
-          body: JSON.stringify(payloadNoBotId)
-        });
-      }
-    } catch(e) {}
+      const result = await window.breduckApi('chat-log', payload);
+      if (result.error) throw new Error(result.error.message || 'Chat log request failed');
+    } catch (error) {
+      console.error('Could not save BreDucky chat history:', error);
+    }
   }
 
   // ── Send message ─────────────────────────────────────────────────────────────
@@ -357,7 +347,10 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     duckThinking();
 
     // load memory if not loaded yet
-    if (!pastMemory && duckName) pastMemory = await loadPastMemory(duckName);
+    if (!pastMemoryLoaded && duckName) {
+      pastMemory = await loadPastMemory(duckName, nestId);
+      pastMemoryLoaded = true;
+    }
 
     try {
       let data, attempts = 0;
@@ -535,7 +528,7 @@ You adapt completely to what the conversation calls for — daily help, fun fact
   window.bdOpenDuckChat = openDuckChat;
   window.bdAskDuckName = askDuckName;
   window.bdCloseDuckChat = closeDuckChat;
-  window.bdSetDuckName = (n) => { duckName = n; };
+  window.bdSetDuckName = (n) => { duckName = n; pastMemory = ''; pastMemoryLoaded = false; };
   window.bdGetChatLog = () => chatLog;
   window.bdInjectReply = function(text) {
     chatLog.push({ role: 'assistant', content: text });

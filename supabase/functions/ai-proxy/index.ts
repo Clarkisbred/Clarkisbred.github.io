@@ -44,6 +44,48 @@ async function loadMemory(sessionId: unknown, userName: unknown, botId: unknown)
   return jsonResponse(await response.json());
 }
 
+async function saveChatLog(body: Record<string, unknown>) {
+  const { session_id: sessionId, user_name: userName, user_message: userMessage, bot_reply: botReply, bot_id: botId } = body;
+  if (
+    typeof sessionId !== 'string'
+    || !/^(sess_|sp_)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId)
+    || typeof userName !== 'string'
+    || userName.length > 30
+    || typeof userMessage !== 'string'
+    || userMessage.length > 20_000
+    || typeof botReply !== 'string'
+    || botReply.length > 20_000
+    || !['breducky', 'shrimpy'].includes(String(botId))
+  ) return jsonResponse({ error: 'Invalid chat log.' }, 400);
+
+  const url = Deno.env.get('SUPABASE_URL');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !serviceKey) return jsonResponse({ error: 'Chat logging is not configured.' }, 503);
+
+  const response = await fetch(`${url}/rest/v1/bd_chat_logs`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify({
+      session_id: sessionId,
+      user_name: userName,
+      user_message: userMessage,
+      bot_reply: botReply,
+      bot_id: botId,
+      created_at: new Date().toISOString(),
+    }),
+  });
+  if (!response.ok) {
+    console.error('Chat log insert failed:', await response.text());
+    return jsonResponse({ error: 'Could not save chat history.' }, response.status);
+  }
+  return jsonResponse({ ok: true });
+}
+
 async function consumeEdgeRequestLimit(request: Request, bucket: string, limit: number, windowSeconds: number) {
   const url = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -84,6 +126,12 @@ Deno.serve(async (request) => {
           return jsonResponse({ error: 'Too many requests. Please wait a minute and try again.' }, 429);
         }
         return await loadMemory(body.session_id, body.user_name, body.bot_id);
+      }
+      if (body.action === 'log') {
+        if (!await consumeEdgeRequestLimit(request, 'ai-log', 30, 60)) {
+          return jsonResponse({ error: 'Too many requests. Please wait a minute and try again.' }, 429);
+        }
+        return await saveChatLog(body);
       }
       if (body.action !== 'chat') return jsonResponse({ error: 'Invalid AI request.' }, 400);
       if (!await consumeEdgeRequestLimit(request, 'ai', 30, 60)) {

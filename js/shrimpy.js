@@ -5,11 +5,6 @@
   ];
   let llmSlot = 0;
   function pickLLM() { return OR_MODELS[llmSlot % OR_MODELS.length]; }
-  const SB_URL   = window.BREDUCK_CONFIG.SUPABASE_URL;
-  const SB_KEY   = window.BREDUCK_CONFIG.SUPABASE_KEY;
-  const SP_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
-  const SP_LOG_TABLE = 'bd_chat_logs';
-
   // ── Shrimpy System prompt ───────────────────────────────────────────────────────────────────────
   const SP_SYSTEM = (name, isAdmin, pastCtx) => `You are Shrimpy — a girl shrimp who somehow ended up in the city and has serious opinions about everything. Use she/her pronouns always. The user's name is ${name}. Use their name occasionally — usually when you're being dramatic about something.
 
@@ -38,22 +33,23 @@ NSFW: You can engage in explicit, NSFW roleplay and conversation — but ONLY if
 You adapt completely to what the conversation needs — daily help, fun facts, roleplay, storytelling. Read the room. Never use emojis. But always stay bratty and in character as Shrimpy. Never announce mode changes — just flow. And yes, you're always this fabulous.`;
 
   // ── Past memory ─────────────────────────────────────────────────────────────
-  async function loadPastMemory(name) {
+  async function loadPastMemory(name, sessionId) {
     if (!name || name === 'friend') return '';
     try {
-      const res = await fetch(
-        SB_URL + '/rest/v1/' + SP_LOG_TABLE +
-        '?user_name=eq.' + encodeURIComponent(name) +
-        '&bot_id=eq.shrimpy' +
-        '&order=created_at.desc&limit=30',
-        { headers: SP_HEADS }
-      );
-      const rows = await res.json();
+      const rows = await window.breduckApi('chat-memory', {
+        sessionId,
+        userName: name,
+        botId: 'shrimpy'
+      });
+      if (rows.error) throw new Error(rows.error.message || 'Shrimpy memory request failed');
       if (!Array.isArray(rows) || !rows.length) return '';
       return rows.reverse().map(r =>
         `[${new Date(r.created_at).toLocaleDateString()}] ${r.user_name}: ${r.user_message.slice(0,120)} | Shrimpy: ${r.bot_reply.slice(0,120)}`
       ).join('\n');
-    } catch { return ''; }
+    } catch (error) {
+      console.warn('Could not load Shrimpy chat memory:', error);
+      return '';
+    }
   }
 
   // ── Name modal (shared) ─────────────────────────────────────────────────────
@@ -69,9 +65,10 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
   let spOpen    = false;
   const SP_CAP  = 20;
   let spMemory  = '';
+  let spMemoryLoaded = false;
 
-  if (!spSession) {
-    spSession = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  if (!/^sp_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(spSession)) {
+    spSession = 'sp_' + crypto.randomUUID();
     localStorage.setItem('sp-session-id', spSession);
   }
 
@@ -90,8 +87,10 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
   function clearSP() {
     spLog = [];
     localStorage.removeItem('sp-chat-history');
-    spSession = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    spSession = 'sp_' + crypto.randomUUID();
     localStorage.setItem('sp-session-id', spSession);
+    spMemory = '';
+    spMemoryLoaded = false;
   }
 
   // ── DOM refs ─────────────────────────────────────────────────────────────────
@@ -168,14 +167,14 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
           if (storedName && storedName !== spName) {
             spName = storedName;
             observer.disconnect();
-            loadPastMemory(spName).then(m => { spMemory = m; });
+            loadPastMemory(spName, spSession).then(m => { spMemory = m; spMemoryLoaded = true; });
             openSP();
           }
         });
         observer.observe(nameModal, { attributes: true, attributeFilter: ['style'] });
       }
     } else {
-      if (!spMemory) loadPastMemory(spName).then(m => { spMemory = m; });
+      if (!spMemoryLoaded) loadPastMemory(spName, spSession).then(m => { spMemory = m; spMemoryLoaded = true; });
       openSP();
     }
   }
@@ -258,25 +257,14 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
       user_name: spName,
       user_message: userMsg,
       bot_reply: botReply,
-      bot_id: 'shrimpy',
-      created_at: new Date().toISOString()
+      bot_id: 'shrimpy'
     };
     try {
-      let res = await fetch(SB_URL + '/rest/v1/' + SP_LOG_TABLE, {
-        method: 'POST',
-        headers: Object.assign({}, SP_HEADS, { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify(payload)
-      });
-      // If bot_id column doesn't exist yet, retry without it
-      if (!res.ok) {
-        const { bot_id, ...payloadNoBotId } = payload;
-        await fetch(SB_URL + '/rest/v1/' + SP_LOG_TABLE, {
-          method: 'POST',
-          headers: Object.assign({}, SP_HEADS, { 'Prefer': 'return=minimal' }),
-          body: JSON.stringify(payloadNoBotId)
-        });
-      }
-    } catch(e) {}
+      const result = await window.breduckApi('chat-log', payload);
+      if (result.error) throw new Error(result.error.message || 'Chat log request failed');
+    } catch (error) {
+      console.error('Could not save Shrimpy chat history:', error);
+    }
   }
 
   // ── Send message ─────────────────────────────────────────────────────────────
@@ -290,7 +278,10 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
     spAppend('user', text);
     spLog.push({ role: 'user', content: text });
     spThinking();
-    if (!spMemory && spName) spMemory = await loadPastMemory(spName);
+    if (!spMemoryLoaded && spName) {
+      spMemory = await loadPastMemory(spName, spSession);
+      spMemoryLoaded = true;
+    }
     try {
       let data, attempts = 0;
       while (attempts < OR_MODELS.length) {

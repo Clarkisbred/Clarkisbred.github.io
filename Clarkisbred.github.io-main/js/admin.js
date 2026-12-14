@@ -1,5 +1,4 @@
 (function() {
-  const ADMIN_PW   = window.BREDUCK_CONFIG.ADMIN_PW;
   const TRIGGER    = 'breduck';
   const BANNER_MS  = 10000;
   const SB_URL     = window.BREDUCK_CONFIG.SUPABASE_URL;
@@ -7,7 +6,12 @@
   const HONK_TABLE = 'bd_announcements';
   const POND_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
 
-  let keyBuffer = '', bufferTimer = null, bannerTimer = null;
+  let keyBuffer = '', bufferTimer = null, bannerTimer = null, adminPassword = '';
+  sessionStorage.removeItem('breduck-admin');
+  sessionStorage.removeItem('breduck-admin-token');
+
+  window.breduckAdminRequest = (action, payload) =>
+    window.breduckApi(action, payload, adminPassword);
 
   // ── Desktop trigger: Shift + Alt + type "breduck" ─────────────────────────
   document.addEventListener('keydown', e => {
@@ -89,21 +93,39 @@
   function popAdminPanel() { panelBackdrop.classList.add('open'); setTimeout(() => broadcastField.focus(), 200); }
   function ditchAdminPanel() { panelBackdrop.classList.remove('open'); }
 
-  function verifyBeak() {
-    if (pwField.value === ADMIN_PW) {
+  document.getElementById('bdAdminOpen').addEventListener('click', e => {
+    e.preventDefault();
+    popAdminLogin();
+  });
+
+  async function verifyBeak() {
+    enterBtn.disabled = true;
+    try {
+      const password = pwField.value;
+      const result = await window.breduckApi('admin-login', { password });
+      if (result.error || !result.ok) {
+        loginErr.textContent = result.error?.code === 'INVALID_PASSWORD'
+          ? 'Incorrect password.'
+          : (result.error?.message || 'Admin login could not be completed.');
+        pwField.classList.remove('shake');
+        void pwField.offsetWidth;
+        pwField.classList.add('shake');
+        pwField.value = '';
+        setTimeout(() => pwField.classList.remove('shake'), 400);
+        return;
+      }
+
+      adminPassword = password;
       sessionStorage.setItem('breduck-admin', '1');
       document.body.classList.add('breduck-admin-active');
-      // tell chat.js Clark is here
       if (window.bdSetDuckName) window.bdSetDuckName('Clark');
       ditchAdminLogin();
       popAdminPanel();
-    } else {
-      loginErr.textContent = 'Incorrect password.';
-      pwField.classList.remove('shake');
-      void pwField.offsetWidth;
-      pwField.classList.add('shake');
-      pwField.value = '';
-      setTimeout(() => pwField.classList.remove('shake'), 400);
+    } catch (error) {
+      console.error('Admin login failed:', error);
+      loginErr.textContent = 'Could not reach the admin service. Try again.';
+    } finally {
+      enterBtn.disabled = false;
     }
   }
 
@@ -114,6 +136,7 @@
   panelClose.addEventListener('click', ditchAdminPanel);
   panelBackdrop.addEventListener('click', e => { if (e.target === panelBackdrop) ditchAdminPanel(); });
   logoutBtn.addEventListener('click', () => {
+    adminPassword = '';
     sessionStorage.removeItem('breduck-admin');
     sessionStorage.removeItem('breduck-tts');
     document.body.classList.remove('breduck-admin-active');
@@ -193,38 +216,51 @@
     announceBtn.textContent = 'Sending…';
     announceBtn.disabled = true;
     try {
-      const res = await fetch(SB_URL + '/rest/v1/' + HONK_TABLE, {
-        method: 'POST',
-        headers: Object.assign({}, POND_HEADS, { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify({ message: text, created_at: new Date().toISOString() })
-      });
-      if (!res.ok) throw new Error(await res.text());
+      const result = await window.breduckAdminRequest('admin-broadcast', { message: text });
+      if (result.error) throw new Error(result.error.message || 'Broadcast failed');
       ditchAdminPanel();
       broadcastField.value = '';
       slapBanner(text);
-    } catch (err) { console.error('Broadcast failed:', err); }
+    } catch (err) {
+      console.error('Broadcast failed:', err);
+      alert('Could not send the announcement. Please try again.');
+    }
     finally { announceBtn.textContent = 'Broadcast Now'; announceBtn.disabled = false; }
   });
 
   // ── Polling ──────────────────────────────────────────────────────────────────
-  let lastSeenId = null, pollInitialized = false;
+  let lastSeenId = null, pollInitialized = false, pollErrorLogged = false;
   async function listenForHonks() {
     try {
       const res = await fetch(
-        SB_URL + '/rest/v1/' + HONK_TABLE + '?select=id,message,created_at&order=created_at.desc&limit=1',
+        SB_URL + '/rest/v1/' + HONK_TABLE + '?select=id,message,created_at&order=id.desc&limit=1',
         { headers: POND_HEADS }
       );
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (!pollErrorLogged) console.error('Announcement polling failed with HTTP ' + res.status);
+        pollErrorLogged = true;
+        return;
+      }
+      pollErrorLogged = false;
       const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('Announcement response was not a list.');
       if (!rows.length) { pollInitialized = true; return; }
       const latest = rows[0];
-      if (!pollInitialized) { lastSeenId = latest.id; pollInitialized = true; return; }
-      if (latest.id !== lastSeenId) {
-        const age = Date.now() - new Date(latest.created_at).getTime();
+      if (!pollInitialized) {
         lastSeenId = latest.id;
-        if (age < 15000) slapBanner(latest.message);
+        pollInitialized = true;
+        const age = Date.now() - new Date(latest.created_at).getTime();
+        if (Number.isFinite(age) && age >= 0 && age < BANNER_MS) slapBanner(latest.message);
+        return;
       }
-    } catch(e) {}
+      if (latest.id !== lastSeenId) {
+        lastSeenId = latest.id;
+        slapBanner(latest.message);
+      }
+    } catch (error) {
+      if (!pollErrorLogged) console.error('Announcement polling failed:', error);
+      pollErrorLogged = true;
+    }
   }
   listenForHonks();
   setInterval(listenForHonks, 4000);

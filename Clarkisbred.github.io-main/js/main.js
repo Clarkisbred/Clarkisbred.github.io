@@ -439,9 +439,8 @@ loadVideos();
       if (!confirm('Delete this anonymous message?')) return;
       if (id) {
         try {
-          await fetch(SUPABASE_URL + '/rest/v1/' + TABLE + '?id=eq.' + id, {
-            method: 'DELETE', headers: HEADERS
-          });
+          const result = await window.breduckAdminRequest('admin-delete-message', { messageId: id });
+          if (result.error) throw new Error(result.error.message || 'Delete failed');
         } catch(err) { console.error('Delete failed:', err); }
       }
       await refreshMessages();

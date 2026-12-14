@@ -3,6 +3,7 @@
   const BANNER_MS  = 10000;
   const SB_URL     = window.BREDUCK_CONFIG.SUPABASE_URL;
   const SB_KEY     = window.BREDUCK_CONFIG.SUPABASE_KEY;
+  const HONK_TABLE = 'bd_announcements';
   const POND_HEADS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
 
   let keyBuffer = '', bufferTimer = null, bannerTimer = null, adminPassword = '';
@@ -228,24 +229,38 @@
   });
 
   // ── Polling ──────────────────────────────────────────────────────────────────
-  let lastSeenId = null, pollInitialized = false;
+  let lastSeenId = null, pollInitialized = false, pollErrorLogged = false;
   async function listenForHonks() {
     try {
       const res = await fetch(
-        SB_URL + '/rest/v1/' + HONK_TABLE + '?select=id,message,created_at&order=created_at.desc&limit=1',
+        SB_URL + '/rest/v1/' + HONK_TABLE + '?select=id,message,created_at&order=id.desc&limit=1',
         { headers: POND_HEADS }
       );
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (!rows.length) { pollInitialized = true; return; }
-      const latest = rows[0];
-      if (!pollInitialized) { lastSeenId = latest.id; pollInitialized = true; return; }
-      if (latest.id !== lastSeenId) {
-        const age = Date.now() - new Date(latest.created_at).getTime();
-        lastSeenId = latest.id;
-        if (age < 15000) slapBanner(latest.message);
+      if (!res.ok) {
+        if (!pollErrorLogged) console.error('Announcement polling failed with HTTP ' + res.status);
+        pollErrorLogged = true;
+        return;
       }
-    } catch(e) {}
+      pollErrorLogged = false;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('Announcement response was not a list.');
+      const latest = rows[0];
+      if (!rows.length) { pollInitialized = true; return; }
+      if (!pollInitialized) {
+        lastSeenId = latest.id;
+        pollInitialized = true;
+        const age = Date.now() - new Date(latest.created_at).getTime();
+        if (Number.isFinite(age) && age >= 0 && age < BANNER_MS) slapBanner(latest.message);
+        return;
+      }
+      if (latest.id !== lastSeenId) {
+        lastSeenId = latest.id;
+        slapBanner(latest.message);
+      }
+    } catch (error) {
+      if (!pollErrorLogged) console.error('Announcement polling failed:', error);
+      pollErrorLogged = true;
+    }
   }
   listenForHonks();
   setInterval(listenForHonks, 4000);
