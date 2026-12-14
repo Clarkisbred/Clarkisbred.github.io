@@ -47,6 +47,7 @@ nav {
 .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem 4rem; position: relative; overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; background: var(--bg); pointer-events: none; transition: background 0.3s; }
 .hero-eyebrow { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.1s forwards; font-weight: 500; }
+.hero-profile-float { animation: floatImg 4s ease-in-out 1.02s infinite; }
 .hero-profile { width: 130px; height: 130px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.9s 0.12s forwards; }
 .hero-profile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-nametag { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow-dark); margin-bottom: 0.8rem; opacity: 0; animation: fadeUp 0.9s 0.22s forwards; font-weight: 600; }
@@ -277,6 +278,10 @@ section { padding: 6rem 3rem; }
   padding: 0.7rem 1.8rem; border-radius: 2px;
   pointer-events: none; z-index: 999;
   animation: sentPopIn 2.2s ease forwards;
+}
+.sent-toast.error {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
 }
 
 /* Anonymous card carousel — landscape */
@@ -754,6 +759,10 @@ footer { border-top: 1px solid var(--footer-border); padding: 3rem; display: fle
   .video-card { flex: 0 0 82vw; }
   .social-card { flex-direction: row; align-items: center; gap: 1rem; padding: 1.1rem; }
   .social-cta { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-profile-float { animation: none; }
 }
 
 .hamburger {
