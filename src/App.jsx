@@ -64,19 +64,42 @@ function App() {
               </h2>
               <p>
                 Hi, I’m Clark Hilario—aka BreDuck. I study Computer Science at
-                Ateneo de Davao University and specialize in backend
-                development.
+                Ateneo de Davao University and focus on backend development,
+                databases, and web technologies.
               </p>
-              <p>
-                I work with Python, SQL, and Java, along with React, HTML, and
-                CSS for the web.
-              </p>
-              <div className="portfolio-tags" aria-label="Technologies">
-                {['Python', 'SQL', 'Java', 'React', 'HTML', 'CSS'].map((skill) => (
-                  <span className="tag" key={skill}>
-                    {skill}
-                  </span>
-                ))}
+              <div className="resume-overview">
+                <div className="resume-block">
+                  <h3 className="resume-heading">Education</h3>
+                  <ul className="resume-education">
+                    <li>
+                      <strong>Ateneo de Davao University</strong>
+                      <span>Computer Science</span>
+                    </li>
+                    <li>
+                      <strong>Colegio De San Ignacio</strong>
+                    </li>
+                  </ul>
+                </div>
+                <div className="resume-block">
+                  <h3 className="resume-heading">Areas of focus</h3>
+                  <ul className="resume-focus-list">
+                    <li>Backend development</li>
+                    <li>Databases and SQL</li>
+                    <li>Web development</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="resume-skills" aria-labelledby="resume-skills-title">
+                <h3 className="resume-heading" id="resume-skills-title">
+                  Technical toolkit
+                </h3>
+                <div className="portfolio-tags">
+                  {['Python', 'SQL', 'Java', 'React', 'HTML', 'CSS'].map((skill) => (
+                    <span className="tag" key={skill}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

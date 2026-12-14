@@ -2,6 +2,64 @@
   margin-top: 1.5rem;
 }
 
+.resume-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.resume-heading {
+  margin-bottom: 0.75rem;
+  color: var(--text3);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.resume-education,
+.resume-focus-list {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+}
+
+.resume-education li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.resume-education strong {
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.resume-education span,
+.resume-focus-list li {
+  color: var(--text2);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.resume-focus-list li::before {
+  margin-right: 0.45rem;
+  color: var(--yellow-dark);
+  content: '—';
+}
+
+.resume-skills .resume-heading {
+  margin-bottom: 0.45rem;
+}
+
+.resume-skills .portfolio-tags {
+  margin-top: 0;
+}
+
 .portfolio-focus {
   max-width: 1100px;
   margin: 0 auto;
@@ -9,6 +67,13 @@
 
 .portfolio-focus .cat-grid {
   margin-top: 3rem;
+}
+
+@media (max-width: 768px) {
+  .resume-overview {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
 }
 
 .cat-icon {
