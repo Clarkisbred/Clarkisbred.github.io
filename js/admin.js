@@ -92,6 +92,11 @@
   function popAdminPanel() { panelBackdrop.classList.add('open'); setTimeout(() => broadcastField.focus(), 200); }
   function ditchAdminPanel() { panelBackdrop.classList.remove('open'); }
 
+  document.getElementById('bdAdminOpen').addEventListener('click', e => {
+    e.preventDefault();
+    popAdminLogin();
+  });
+
   async function verifyBeak() {
     enterBtn.disabled = true;
     try {

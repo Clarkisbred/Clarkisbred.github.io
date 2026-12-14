@@ -1,9 +1,7 @@
 (function() {
   const OR_MODELS = [
-    'llama-3.3-70b-versatile',
-    'llama-3.1-70b-versatile',
-    'llama3-70b-8192',
-    'mixtral-8x7b-32768'
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-120b'
   ];
   let llmSlot = 0;
   function pickLLM() { return OR_MODELS[llmSlot % OR_MODELS.length]; }

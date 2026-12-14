@@ -16,3 +16,9 @@ The website calls the already-deployed `ai-proxy` and `admin-actions` Edge Funct
    ```
 
 The website's public config contains only the Supabase URL and anon key. Keep all private values in Supabase Edge Function secrets; GitHub Pages publishes every browser asset publicly.
+
+The `ai-proxy` function uses current Groq production models. To deploy its source after changing it, preserve the public-function JWT setting:
+
+```sh
+supabase functions deploy ai-proxy --remote=fnkqhzlqyywxqbeqgqfn --use-api --no-verify-jwt
+```
