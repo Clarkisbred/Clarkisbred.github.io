@@ -62,6 +62,70 @@ const obs = new IntersectionObserver(entries => {
 }, { threshold: 0.12 });
 reveals.forEach(el => obs.observe(el));
 
+const duckFactSets = [
+  [
+    { highlight: '~125', detail: 'Species of ducks live worldwide, across wetlands, oceans, and forests.' },
+    { highlight: '9 mph', detail: 'Average swimming speed of a mallard — deceptively fast for something that waddles.' },
+    { highlight: '10 yr', detail: 'A rough lifespan highlight for wild ducks; domestic ducks can live longer with care.' },
+    { highlight: '360°', detail: 'Side-facing eyes give ducks an exceptionally wide field of view.' },
+  ],
+  [
+    { highlight: '~120 species', detail: 'Ducks inhabit environments from tropical wetlands to Arctic coastlines.' },
+    { highlight: '3 eyelids', detail: 'A transparent third eyelid helps protect and moisten a duck\'s eyes.' },
+    { highlight: '1 eye open', detail: 'Some ducks can sleep with one eye open, keeping part of the brain alert.' },
+    { highlight: '2,000+ feathers', detail: 'Thousands of feathers help insulate and protect many ducks.' },
+  ],
+  [
+    { highlight: '1 oil gland', detail: 'The uropygial, or preen, gland near a duck\'s tail produces feather-care oil.' },
+    { highlight: '3,000+ miles', detail: 'Some migratory duck populations travel thousands of miles between seasonal ranges.' },
+    { highlight: '2 feeding styles', detail: 'Many ducks dabble at the surface or dive underwater to find food.' },
+    { highlight: '4 heart chambers', detail: 'Like other birds and mammals, ducks have a four-chambered heart.' },
+  ],
+  [
+    { highlight: '1 clear eyelid', detail: 'The nictitating membrane sweeps across the eye to protect it in water.' },
+    { highlight: '0 teeth', detail: 'Bill-edge structures called lamellae help ducks grip and filter food.' },
+    { highlight: 'Preen oil', detail: 'Ducks spread oil over their feathers while grooming, helping maintain the plumage.' },
+    { highlight: '2 webbed feet', detail: 'Webbed feet work like paddles to push water and help ducks swim.' },
+  ],
+  [
+    { highlight: '3 waterfowl', detail: 'Ducks share the Anatidae family with geese and swans.' },
+    { highlight: 'Duckling crèches', detail: 'Some species gather young from multiple broods into shared nurseries.' },
+    { highlight: '1 gizzard', detail: 'This muscular digestive organ helps grind food.' },
+    { highlight: '360° awareness', detail: 'Eyes on opposite sides of the head give ducks a broad view of their surroundings.' },
+  ],
+  [
+    { highlight: '1,000+ km', detail: 'Some duck populations travel more than a thousand kilometers during seasonal migration.' },
+    { highlight: '2 plumages', detail: 'Many male ducks have distinctive breeding and nonbreeding plumages.' },
+    { highlight: '1 family', detail: 'Ducks, geese, and swans all belong to the family Anatidae.' },
+    { highlight: 'Keratin', detail: 'Duck feathers are made mainly of keratin, also found in hair and fingernails.' },
+  ],
+];
+const duckFactsGrid = document.querySelector('.facts-grid');
+const duckFactRotationMs = 12 * 60 * 60 * 1000;
+
+function renderDuckFacts() {
+  if (!duckFactsGrid) return;
+
+  const setIndex = Math.floor(Date.now() / duckFactRotationMs) % duckFactSets.length;
+  const cards = duckFactSets[setIndex].map(({ highlight, detail }) => {
+    const card = document.createElement('article');
+    card.className = 'fact-card';
+    const value = document.createElement('h3');
+    value.className = 'fact-number';
+    value.textContent = highlight;
+    const description = document.createElement('p');
+    description.className = 'fact-label';
+    description.textContent = detail;
+    card.append(value, description);
+    return card;
+  });
+
+  duckFactsGrid.replaceChildren(...cards);
+  window.setTimeout(renderDuckFacts, duckFactRotationMs - (Date.now() % duckFactRotationMs));
+}
+
+renderDuckFacts();
+
 const CHANNEL_ID = 'UCEQodoKAeqa4ZrIjZ-BYN0g';
 const YT_RSS = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
 
