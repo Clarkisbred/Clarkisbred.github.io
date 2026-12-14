@@ -6,6 +6,7 @@ import {
   Server,
   Terminal,
 } from 'lucide-react';
+import ProjectShowcase from './ProjectShowcase.jsx';
 
 const focusAreas = [
   {
@@ -123,6 +124,7 @@ function App() {
           </div>
         </div>
       </section>
+      <ProjectShowcase />
     </>
   );
 }

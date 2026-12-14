@@ -84,12 +84,12 @@ const duckFactSets = [
   [
     { highlight: '1 clear eyelid', detail: 'The nictitating membrane sweeps across the eye to protect it in water.' },
     { highlight: '0 teeth', detail: 'Bill-edge structures called lamellae help ducks grip and filter food.' },
-    { highlight: 'Preen oil', detail: 'Ducks spread oil over their feathers while grooming, helping maintain the plumage.' },
+    { highlight: '1 preen gland', detail: 'Ducks spread oil over their feathers while grooming, helping maintain the plumage.' },
     { highlight: '2 webbed feet', detail: 'Webbed feet work like paddles to push water and help ducks swim.' },
   ],
   [
     { highlight: '3 waterfowl', detail: 'Ducks share the Anatidae family with geese and swans.' },
-    { highlight: 'Duckling crèches', detail: 'Some species gather young from multiple broods into shared nurseries.' },
+    { highlight: '1 shared crèche', detail: 'Some species gather ducklings from multiple broods into shared nurseries.' },
     { highlight: '1 gizzard', detail: 'This muscular digestive organ helps grind food.' },
     { highlight: '360° awareness', detail: 'Eyes on opposite sides of the head give ducks a broad view of their surroundings.' },
   ],
@@ -97,7 +97,7 @@ const duckFactSets = [
     { highlight: '1,000+ km', detail: 'Some duck populations travel more than a thousand kilometers during seasonal migration.' },
     { highlight: '2 plumages', detail: 'Many male ducks have distinctive breeding and nonbreeding plumages.' },
     { highlight: '1 family', detail: 'Ducks, geese, and swans all belong to the family Anatidae.' },
-    { highlight: 'Keratin', detail: 'Duck feathers are made mainly of keratin, also found in hair and fingernails.' },
+    { highlight: '1 key protein', detail: 'Duck feathers are made mainly of keratin, also found in hair and fingernails.' },
   ],
 ];
 const duckFactsGrid = document.querySelector('.facts-grid');
