@@ -322,16 +322,6 @@ loadVideos();
 
   const TABLE = 'anon_messages';
 
-  const SEED = [
-    "ducks are the most underrated animal on the planet, change my mind",
-    "i found this channel at 3am and now i know too much about duck facts",
-    "whoever feeds the ducks stale bread — reform is possible",
-    "pond > ocean. fight me.",
-    "the quack echo in empty parking lots is genuinely haunting",
-    "if ducks had instagram they'd have more followers than me",
-    "watching duck videos is my entire personality now and i'm fine with it",
-  ];
-
   const HEADERS = {
     'apikey': SUPABASE_KEY,
     'Authorization': 'Bearer ' + SUPABASE_KEY,
@@ -339,17 +329,13 @@ loadVideos();
   };
 
   async function fetchMessages() {
-    try {
-      const url = SUPABASE_URL + '/rest/v1/' + TABLE
-        + '?select=id,message,likes,created_at&order=created_at.asc&limit=100';
-      const res = await fetch(url, { headers: HEADERS });
-      if (!res.ok) return SEED.map(m => ({ message: m }));
-      const data = await res.json();
-      if (!Array.isArray(data) || data.length === 0) return SEED.map(m => ({ message: m }));
-      return data;
-    } catch(e) {
-      return SEED.map(m => ({ message: m }));
-    }
+    const url = SUPABASE_URL + '/rest/v1/' + TABLE
+      + '?select=id,message,likes,created_at&order=created_at.asc&limit=100';
+    const res = await fetch(url, { headers: HEADERS });
+    if (!res.ok) throw new Error('Supabase returned HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('Supabase returned an invalid message list');
+    return data;
   }
 
   async function updateLikeInDB(id, delta) {
@@ -536,12 +522,20 @@ loadVideos();
   }
 
   async function refreshMessages() {
-    const msgs = await fetchMessages();
-    anonMessages = msgs;
-    renderAnonCards(msgs);
+    try {
+      const msgs = await fetchMessages();
+      anonMessages = msgs;
+      renderAnonCards(msgs);
+    } catch(e) {
+      console.error('Unable to load anonymous messages:', e);
+      if (!anonMessages.length) {
+        const track = document.getElementById('anon-track');
+        track.innerHTML = '<div class="anon-empty">Unable to load messages right now. Please try again later.</div>';
+        document.getElementById('anon-dots').innerHTML = '';
+      }
+    }
   }
 
-  renderAnonCards(SEED.map(m => ({ message: m })));
   updateCooldownUI();
 
   function updateCooldownUI() {
@@ -568,12 +562,13 @@ loadVideos();
     }
   }
 
-  function showSentToast() {
+  function showSentToast(message, isError) {
     const existing = document.querySelector('.sent-toast');
     if (existing) existing.remove();
     const toast = document.createElement('div');
-    toast.className = 'sent-toast';
-    toast.textContent = 'Message sent';
+    toast.className = 'sent-toast' + (isError ? ' error' : '');
+    toast.textContent = message;
+    toast.setAttribute('role', 'status');
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2400);
   }
@@ -591,16 +586,15 @@ loadVideos();
     svgEl.classList.add('plane-flying');
     setTimeout(() => svgEl.classList.remove('plane-flying'), 950);
 
-    input.value = '';
-    setLastSend(Date.now());
-    updateCooldownUI();
-    showSentToast();
-
     try {
       await insertMessage(text);
+      input.value = '';
+      setLastSend(Date.now());
+      updateCooldownUI();
+      showSentToast('Message sent', false);
     } catch(e) {
       console.error('Send failed:', e);
-            anonMessages.push({ message: text });
+      showSentToast('Could not send message. Please try again.', true);
     }
 
     await refreshMessages();

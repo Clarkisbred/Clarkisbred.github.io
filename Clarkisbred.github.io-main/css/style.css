@@ -278,6 +278,10 @@ section { padding: 6rem 3rem; }
   pointer-events: none; z-index: 999;
   animation: sentPopIn 2.2s ease forwards;
 }
+.sent-toast.error {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
+}
 
 /* Anonymous card carousel — landscape */
 .anon-carousel-wrap { position: relative; }
