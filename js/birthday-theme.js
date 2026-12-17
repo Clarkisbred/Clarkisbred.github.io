@@ -2,9 +2,9 @@
   const PARTY_HAT_IMAGE = 'js/images/Party Hat Duck.png';
   const THEME_SYNC_INTERVAL = 15000;
   const GIFT_CARDS = [
-    { name: 'GCash', image: 'js/images/GCASH.jpg' },
-    { name: 'MariBank', image: 'js/images/MARIBANK.jpg' },
-    { name: 'BPI', image: 'js/images/BPI.jpg' },
+    { name: 'GCash', image: 'js/images/GCASH.png' },
+    { name: 'MariBank', image: 'js/images/MARIBANK.png' },
+    { name: 'BPI', image: 'js/images/BPI.png' },
   ];
   const birthdayHeroCopy = `
     <strong class="birthday-hero-heading">🎂 Bread + Duck = BreDuck! 🦆</strong>
