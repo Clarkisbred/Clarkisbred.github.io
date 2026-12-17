@@ -7,8 +7,8 @@
     { name: 'BPI', image: 'js/images/BPI.png' },
   ];
   const birthdayHeroCopy = `
-    <strong class="birthday-hero-heading">🎂 Bread + Duck = BreDuck! 🦆</strong>
-    <p>QUACK! It's my birthday today! 🎉 Another year older, another year wiser (debatable), and another year of pretending my code works on the first try.</p>
+    <strong class="birthday-hero-heading"> Bread + Duck = BreDuck! </strong>
+    <p>QUACK! It's my birthday today! Another year older, another year wiser (debatable), and another year of pretending my code works on the first try.</p>
     <p>I'm a Computer Science student at Ateneo de Davao University with a love for coding, ducks, and occasionally questioning why my program isn't working. I enjoy building things on both the frontend and backend using Python, SQL, Java, React, HTML, and CSS.</p>
     <p class="birthday-status-title">Today's status:</p>
     <ul class="birthday-status">
@@ -17,12 +17,12 @@
       <li>+100 Unresolved Bugs</li>
       <li>-1 Year Until My Next Birthday</li>
     </ul>
-    <p>Thanks for waddling along! Here's to another year of coding, creating, and quacking around! 🥳🦆</p>`;
+    <p>Thanks for waddling along! Here's to another year of coding, creating, and quacking around! </p>`;
   const birthdayAboutCopy = `
-    <p>Hey! I'm Clark Hilario, better known as BreDuck! 🦆🎂</p>
+    <p>Hey! I'm Clark Hilario, better known as BreDuck! </p>
     <p>Computer Science student by day, professional bug creator by night (and birthday celebrant today!). I study at Ateneo de Davao University, where I spend my time exploring frontend and backend development, databases, and web technologies.</p>
     <p>Basically, I turn caffeine, curiosity, and questionable amounts of debugging into code. Always learning, always building, and forever waddling through the world of technology.</p>
-    <p>QUACK responsibly. 💻🦆</p>`;
+    <p>QUACK responsibly. </p>`;
   const birthdayEyebrowCopy = "IT'S DECEMBER 18 AND IT'S BREDUCK'S BIRTHDAY";
   const birthdayAnonymousTitle = 'wish me<br><em style="font-style:italic;color:var(--yellow-dark)">Happy Birthday!</em>';
   const originalCopy = new WeakMap();
@@ -132,7 +132,7 @@
       <div class="birthday-gifts-inner">
         <p class="section-label">Birthday kindness</p>
         <h2 class="section-title" id="birthday-gifts-title">Gifts for the birthday duck.</h2>
-        <p class="birthday-gifts-intro">Want to send a little birthday treat? Scan a QR code below. Your kind wishes are a gift, too! 🎁</p>
+        <p class="birthday-gifts-intro">Want to send a little birthday treat? Scan a QR code below. Your kind wishes are a gift, too!</p>
         <div class="birthday-gift-grid" role="list" aria-live="polite"></div>
       </div>`;
 
