@@ -10,9 +10,13 @@ The website calls the already-deployed `ai-proxy` and `admin-actions` Edge Funct
    supabase login
    supabase link --project-ref fnkqhzlqyywxqbeqgqfn
    ```
-3. Apply the database changes for rate limits and atomic like counts. Anonymous message submissions use the existing `submit_anon_message` RPC:
+3. Apply database changes for rate limits, atomic like counts, and the globally shared site theme. Anonymous message submissions use the existing `submit_anon_message` RPC:
    ```sh
    supabase db push --remote
+   ```
+4. Deploy the admin function after changing its source:
+   ```sh
+   supabase functions deploy admin-actions --remote=fnkqhzlqyywxqbeqgqfn --use-api --no-verify-jwt
    ```
 
 The website's public config contains only the Supabase URL and anon key. Keep all private values in Supabase Edge Function secrets; GitHub Pages publishes every browser asset publicly.

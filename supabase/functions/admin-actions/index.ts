@@ -14,7 +14,7 @@ const adminCorsHeaders = {
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...adminCorsHeaders, 'Content-Type': 'application/json' },
   });
 }
 
@@ -64,7 +64,7 @@ async function checkRateLimit(request: Request, bucket: string, limit: number, w
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: adminCorsHeaders });
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed.' }, 405);
 
   const configuredPassword = Deno.env.get('BREDUCK_ADMIN_PASSWORD');
@@ -97,6 +97,22 @@ Deno.serve(async (request) => {
       });
       if (!response.ok) return jsonResponse({ error: await response.text() }, response.status);
       return jsonResponse({ ok: true });
+    }
+
+    if (body.action === 'theme-update') {
+      if (body.theme !== 'default' && body.theme !== 'birthday') {
+        return jsonResponse({ error: 'Theme must be default or birthday.' }, 400);
+      }
+      const response = await supabaseRequest('site_theme_settings?id=eq.1', {
+        method: 'PATCH',
+        body: JSON.stringify({ theme: body.theme }),
+      });
+      if (!response.ok) return jsonResponse({ error: await response.text() }, response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows[0]?.theme !== body.theme) {
+        return jsonResponse({ error: 'The global theme setting was not updated.' }, 500);
+      }
+      return jsonResponse({ ok: true, theme: body.theme });
     }
 
     if (body.action === 'delete-message') {

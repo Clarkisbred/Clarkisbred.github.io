@@ -12,9 +12,14 @@ window.breduckApi = async function(action, payload, adminPassword) {
     'Content-Type': 'application/json'
   };
   let endpoint = config.SUPABASE_URL + '/functions/v1/ai-proxy';
+  let method = 'POST';
   let body;
 
-  if (action === 'chat-completion') {
+  if (action === 'site-theme-read') {
+    endpoint = config.SUPABASE_URL + '/rest/v1/site_theme_settings?id=eq.1&select=theme';
+    method = 'GET';
+    delete headers['Content-Type'];
+  } else if (action === 'chat-completion') {
     body = JSON.stringify(Object.assign({}, payload || {}, { action: 'chat' }));
   } else if (action === 'chat-memory') {
     body = JSON.stringify({
@@ -46,6 +51,7 @@ window.breduckApi = async function(action, payload, adminPassword) {
     const adminActions = {
       'admin-login': { action: 'verify', password: payload.password },
       'admin-broadcast': { action: 'broadcast', message: payload.message, password: adminPassword },
+      'admin-theme-update': { action: 'theme-update', theme: payload.theme, password: adminPassword },
       'admin-delete-message': { action: 'delete-message', id: payload.messageId, password: adminPassword },
       'admin-history-list': { action: 'history-list', password: adminPassword },
       'admin-history-detail': { action: 'history-session', session_id: payload.sessionId, password: adminPassword }
@@ -57,7 +63,12 @@ window.breduckApi = async function(action, payload, adminPassword) {
     body = JSON.stringify(adminActions[action]);
   }
 
-  const response = await fetch(endpoint, { method: 'POST', headers, body });
+  const response = await fetch(endpoint, {
+    method,
+    headers,
+    body,
+    cache: action === 'site-theme-read' ? 'no-store' : 'default',
+  });
   const text = await response.text();
   let result;
   try {

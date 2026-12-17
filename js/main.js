@@ -543,9 +543,6 @@ loadVideos();
       delBtn.style.display = sessionStorage.getItem('breduck-admin') === '1' ? 'flex' : 'none';
     };
     syncDel();
-    const iv = setInterval(syncDel, 1000);
-    new MutationObserver(() => { if (!document.contains(card)) clearInterval(iv); })
-      .observe(document.body, { childList: true, subtree: true });
     card.appendChild(delBtn);
     return card;
   }

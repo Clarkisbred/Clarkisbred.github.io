@@ -1,6 +1,6 @@
 (function () {
-  const THEME_KEY = 'breduck-site-theme';
   const PARTY_HAT_IMAGE = 'js/images/Party Hat Duck.png';
+  const THEME_SYNC_INTERVAL = 15000;
   const GIFT_CARDS = [
     { name: 'GCash', image: 'js/images/GCASH.jpg' },
     { name: 'MariBank', image: 'js/images/MARIBANK.jpg' },
@@ -23,17 +23,13 @@
     <p>Computer Science student by day, professional bug creator by night (and birthday celebrant today!). I study at Ateneo de Davao University, where I spend my time exploring frontend and backend development, databases, and web technologies.</p>
     <p>Basically, I turn caffeine, curiosity, and questionable amounts of debugging into code. Always learning, always building, and forever waddling through the world of technology.</p>
     <p>QUACK responsibly. 💻🦆</p>`;
+  const birthdayEyebrowCopy = "IT'S DECEMBER 18 AND IT'S BREDUCK'S BIRTHDAY";
+  const birthdayAnonymousTitle = 'wish me<br><em style="font-style:italic;color:var(--yellow-dark)">Happy Birthday!</em>';
   const originalCopy = new WeakMap();
   let isBirthdayTheme = false;
-
-  function getSavedTheme() {
-    return localStorage.getItem(THEME_KEY) === 'birthday' ? 'birthday' : 'default';
-  }
-
-  function setTheme(theme) {
-    localStorage.setItem(THEME_KEY, theme);
-    applyTheme(theme);
-  }
+  let themeSyncInFlight = false;
+  let themeWriteInProgress = false;
+  let themeSyncErrorReported = false;
 
   function applyCopy(element, copy, asHtml) {
     if (!element) return;
@@ -104,6 +100,25 @@
     hero.appendChild(balloons);
   }
 
+  function popBirthdayEntrance() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+
+    document.body.classList.remove('birthday-entering');
+    void document.body.offsetWidth;
+    document.body.classList.add('birthday-entering');
+
+    const popout = document.createElement('div');
+    popout.className = 'birthday-entry-popout';
+    popout.setAttribute('aria-hidden', 'true');
+    popout.innerHTML = '<span>🎉</span><span>✨</span><span>🎂</span><span>🎈</span><span>🦆</span><span>✨</span>';
+    hero.appendChild(popout);
+    window.setTimeout(() => {
+      popout.remove();
+      document.body.classList.remove('birthday-entering');
+    }, 1700);
+  }
+
   function addGiftsSection() {
     if (document.getElementById('gifts')) return;
     const categories = document.getElementById('categories');
@@ -166,20 +181,49 @@
     select.className = 'birthday-theme-select';
     select.setAttribute('aria-describedby', 'bdSiteThemeHint');
     select.innerHTML = '<option value="default">Default</option><option value="birthday">Birthday 🎂</option>';
-    select.value = getSavedTheme();
-    select.addEventListener('change', () => setTheme(select.value));
+    select.value = isBirthdayTheme ? 'birthday' : 'default';
+    select.addEventListener('change', async () => {
+      const requestedTheme = select.value;
+      const status = document.getElementById('bdSiteThemeStatus');
+      select.disabled = true;
+      themeWriteInProgress = true;
+      if (status) status.textContent = 'Saving the global theme…';
+      try {
+        const result = await window.breduckAdminRequest('admin-theme-update', {
+          theme: requestedTheme,
+        });
+        if (result?.error || result?.ok !== true || result?.theme !== requestedTheme) {
+          throw new Error(result?.error?.message || 'The global theme could not be updated.');
+        }
+        applyTheme(requestedTheme);
+        if (status) status.textContent = 'Global theme updated for all visitors.';
+      } catch (error) {
+        console.error('Global theme update failed:', error);
+        select.value = isBirthdayTheme ? 'birthday' : 'default';
+        if (status) status.textContent = 'Could not save globally. Please try again.';
+      } finally {
+        themeWriteInProgress = false;
+        select.disabled = false;
+      }
+    });
     const hint = document.createElement('p');
     hint.id = 'bdSiteThemeHint';
     hint.className = 'bd-panel-hint birthday-admin-hint';
-    hint.textContent = 'Saved in this browser. Switch back to Default anytime.';
+    hint.textContent = 'Changes apply to every visitor. Default restores the original site.';
+    const status = document.createElement('p');
+    status.id = 'bdSiteThemeStatus';
+    status.className = 'bd-panel-hint birthday-admin-status';
+    status.setAttribute('role', 'status');
 
     panel.insertBefore(divider, logout);
     panel.insertBefore(label, logout);
     panel.insertBefore(select, logout);
     panel.insertBefore(hint, logout);
+    panel.insertBefore(status, logout);
   }
 
   function applyTheme(theme) {
+    const enteringBirthday = theme === 'birthday' && !isBirthdayTheme;
     isBirthdayTheme = theme === 'birthday';
     if (isBirthdayTheme) {
       document.documentElement.dataset.birthdayTheme = 'true';
@@ -195,24 +239,51 @@
 
     const hero = document.querySelector('.hero-sub');
     applyCopy(hero, birthdayHeroCopy, true);
+    applyCopy(document.querySelector('.hero-eyebrow'), birthdayEyebrowCopy, false);
     const about = document.querySelector('.about-text > p');
     applyCopy(about, birthdayAboutCopy, true);
+    applyCopy(document.querySelector('.anon-header .section-title'), birthdayAnonymousTitle, true);
     setBirthdayPfps();
     syncNavLinks();
     const select = document.getElementById('bdSiteThemeSelect');
     if (select) select.value = isBirthdayTheme ? 'birthday' : 'default';
+    if (enteringBirthday) popBirthdayEntrance();
+  }
+
+  async function syncThemeFromServer() {
+    if (themeSyncInFlight || themeWriteInProgress) return;
+    themeSyncInFlight = true;
+    try {
+      const result = await window.breduckApi('site-theme-read');
+      if (result?.error) throw new Error(result.error.message || 'Could not read the global theme.');
+      const theme = Array.isArray(result) ? result[0]?.theme : undefined;
+      if (theme !== 'default' && theme !== 'birthday') {
+        throw new Error('The global theme setting is missing or invalid.');
+      }
+      themeSyncErrorReported = false;
+      applyTheme(theme);
+    } catch (error) {
+      if (!themeSyncErrorReported) {
+        console.error('Global theme sync failed; the default theme is being shown:', error);
+        themeSyncErrorReported = true;
+      }
+    } finally {
+      themeSyncInFlight = false;
+    }
   }
 
   function initialize() {
-    applyTheme(getSavedTheme());
+    applyTheme('default');
     syncAdminThemeControl();
+    void syncThemeFromServer();
+    window.setInterval(() => { void syncThemeFromServer(); }, THEME_SYNC_INTERVAL);
 
     const portfolioRoot = document.getElementById('portfolio-root');
     if (portfolioRoot && !document.getElementById('about')) {
       const observer = new MutationObserver(() => {
         if (!document.getElementById('about')) return;
         observer.disconnect();
-        applyTheme(getSavedTheme());
+        applyTheme(isBirthdayTheme ? 'birthday' : 'default');
         syncAdminThemeControl();
       });
       observer.observe(portfolioRoot, { childList: true });
