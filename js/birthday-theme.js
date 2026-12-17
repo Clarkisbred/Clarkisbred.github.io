@@ -27,6 +27,7 @@
   const birthdayEyebrowCopy = "IT'S DECEMBER 18 AND IT'S BREDUCK'S BIRTHDAY";
   const birthdayAnonymousTitle = 'wish me<br><em style="font-style:italic;color:var(--yellow-dark)">Happy Birthday!</em>';
   const originalCopy = new WeakMap();
+  const originalHeroCtaHref = new WeakMap();
   let isBirthdayTheme = false;
   let themeSyncInFlight = false;
   let themeWriteInProgress = false;
@@ -46,6 +47,25 @@
     } else if (!asHtml && element.textContent !== originalCopy.get(element)) {
       element.textContent = originalCopy.get(element);
     }
+  }
+
+  function applyBirthdayGiftCta() {
+    const cta = document.querySelector('.hero-cta .btn-primary');
+    if (!cta) return;
+
+    if (!originalHeroCtaHref.has(cta)) {
+      originalHeroCtaHref.set(cta, cta.getAttribute('href'));
+    }
+
+    if (isBirthdayTheme) {
+      cta.setAttribute('href', '#gifts');
+    } else {
+      const originalHref = originalHeroCtaHref.get(cta);
+      if (originalHref === null) cta.removeAttribute('href');
+      else cta.setAttribute('href', originalHref);
+    }
+
+    applyCopy(cta, 'Send Gifts', false);
   }
 
   function setBirthdayPfps() {
@@ -264,6 +284,7 @@
       document.getElementById('gifts')?.remove();
     }
 
+    applyBirthdayGiftCta();
     const hero = document.querySelector('.hero-sub');
     applyCopy(hero, birthdayHeroCopy, true);
     applyCopy(document.querySelector('.hero-eyebrow'), birthdayEyebrowCopy, false);
