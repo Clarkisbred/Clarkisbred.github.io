@@ -248,6 +248,11 @@ body.birthday-theme .fact-card {
   border-radius: 16px;
 }
 
+body.birthday-theme .facts-grid {
+  gap: 1rem;
+  border: 0;
+}
+
 .birthday-pfp-host {
   position: relative !important;
   overflow: visible !important;
