@@ -70,7 +70,7 @@ body.birthday-theme .hero-bg {
   z-index: -1;
 }
 
-body.birthday-theme .hero > :not(.hero-bg):not(.birthday-balloons) {
+body.birthday-theme .hero > :not(.hero-bg):not(.birthday-balloons):not(.birthday-entry-popout) {
   position: relative;
   z-index: 1;
 }
@@ -96,9 +96,11 @@ body.birthday-entering .hero-title {
 }
 
 .birthday-entry-popout {
-  position: fixed;
-  z-index: 999;
-  inset: 0;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
   overflow: hidden;
   pointer-events: none;
 }
@@ -108,27 +110,27 @@ body.birthday-entering .hero-title {
   position: absolute;
   top: var(--y);
   left: var(--x);
-  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
+  font-size: var(--size);
   line-height: 1;
   filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.2));
-  animation: birthday-confetti-pop 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: birthday-confetti-pop 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--delay);
 }
 
 @keyframes birthday-confetti-pop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-35deg); }
-  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(var(--start-rotation)); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(var(--peak-rotation)); }
   58% {
     opacity: 1;
-    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(1) rotate(18deg);
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(1) rotate(var(--drift-rotation));
   }
   88% {
     opacity: 1;
-    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(0.96) rotate(24deg);
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(0.96) rotate(var(--drift-rotation));
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--exit-x)), calc(-50% + var(--exit-y))) scale(0.6) rotate(38deg);
+    transform: translate(calc(-50% + var(--exit-x)), calc(-50% + var(--exit-y))) scale(0.6) rotate(var(--end-rotation));
   }
 }
 
