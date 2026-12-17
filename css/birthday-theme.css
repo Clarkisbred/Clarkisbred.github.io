@@ -56,6 +56,7 @@
 
 body.birthday-theme .hero-bg {
   background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%, transparent 72%, var(--bg) 100%),
     radial-gradient(ellipse at 12% 18%, rgba(245, 169, 193, 0.15), transparent 34%),
     radial-gradient(ellipse at 88% 78%, rgba(190, 163, 235, 0.16), transparent 35%),
     var(--bg);
@@ -95,37 +96,40 @@ body.birthday-entering .hero-title {
 }
 
 .birthday-entry-popout {
-  position: absolute;
-  z-index: 2;
-  top: 24%;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: clamp(0.4rem, 3vw, 2rem);
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  transform: translateX(-50%);
 }
 
 .birthday-entry-popout span {
   display: block;
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  animation: birthday-confetti-pop 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.birthday-entry-popout span:nth-child(2),
-.birthday-entry-popout span:nth-child(5) {
-  animation-delay: 80ms;
-}
-
-.birthday-entry-popout span:nth-child(3),
-.birthday-entry-popout span:nth-child(6) {
-  animation-delay: 160ms;
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
+  line-height: 1;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.2));
+  animation: birthday-confetti-pop 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--delay);
 }
 
 @keyframes birthday-confetti-pop {
-  0% { opacity: 0; transform: translateY(26px) scale(0.25) rotate(-24deg); }
-  35% { opacity: 1; transform: translateY(-24px) scale(1.2) rotate(12deg); }
-  100% { opacity: 0; transform: translateY(-65px) scale(0.8) rotate(35deg); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-35deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+  58% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(1) rotate(18deg);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(0.96) rotate(24deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--exit-x)), calc(-50% + var(--exit-y))) scale(0.6) rotate(38deg);
+  }
 }
 
 body.birthday-theme .hero-profile {
@@ -295,6 +299,7 @@ body.birthday-theme .facts-grid {
 
 .birthday-gifts {
   background:
+    linear-gradient(to bottom, var(--cat-bg) 0%, transparent 22%, transparent 78%, var(--bg) 100%),
     radial-gradient(ellipse at 8% 12%, rgba(245, 169, 193, 0.14), transparent 28%),
     var(--bg2);
 }
@@ -465,9 +470,12 @@ body.birthday-theme .facts-grid {
 
 @media (prefers-reduced-motion: reduce) {
   .birthday-balloons span,
-  .birthday-entry-popout span,
   body.birthday-entering .hero-profile,
   body.birthday-entering .hero-title {
     animation: none;
+  }
+
+  .birthday-entry-popout {
+    display: none;
   }
 }

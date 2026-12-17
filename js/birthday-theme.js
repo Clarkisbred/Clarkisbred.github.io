@@ -6,6 +6,13 @@
     { name: 'MariBank', image: 'js/images/MARIBANK.png' },
     { name: 'BPI', image: 'js/images/BPI.png' },
   ];
+  const BIRTHDAY_CONFETTI = [
+    ['🎉', 10, 12], ['✨', 26, 13], ['🎂', 42, 11], ['🎈', 58, 13], ['🦆', 74, 12], ['🎁', 90, 14],
+    ['🥳', 10, 31], ['⭐', 26, 28], ['🎊', 42, 33], ['💖', 58, 29], ['🎉', 74, 32], ['✨', 90, 28],
+    ['🎂', 10, 50], ['🎈', 26, 47], ['🦆', 42, 52], ['🎁', 58, 46], ['🥳', 74, 51], ['⭐', 90, 47],
+    ['🎊', 10, 69], ['💖', 26, 72], ['🎉', 42, 66], ['✨', 58, 73], ['🎂', 74, 68], ['🦆', 90, 71],
+    ['🎈', 10, 88], ['🎁', 26, 86], ['⭐', 42, 89], ['🥳', 58, 87], ['🎊', 74, 90], ['💖', 90, 86],
+  ];
   const birthdayHeroCopy = `
     <strong class="birthday-hero-heading"> Bread + Duck = BreDuck! </strong>
     <p>QUACK! It's my birthday today! Another year older, another year wiser (debatable), and another year of pretending my code works on the first try.</p>
@@ -104,6 +111,7 @@
     const hero = document.querySelector('.hero');
     if (!hero) return;
 
+    document.querySelectorAll('.birthday-entry-popout').forEach((item) => item.remove());
     document.body.classList.remove('birthday-entering');
     void document.body.offsetWidth;
     document.body.classList.add('birthday-entering');
@@ -111,12 +119,29 @@
     const popout = document.createElement('div');
     popout.className = 'birthday-entry-popout';
     popout.setAttribute('aria-hidden', 'true');
-    popout.innerHTML = '<span>🎉</span><span>✨</span><span>🎂</span><span>🎈</span><span>🦆</span><span>✨</span>';
-    hero.appendChild(popout);
+    const horizontalExit = Math.min(30, Math.max(10, window.innerWidth * 0.03));
+    const verticalExit = Math.min(36, Math.max(14, window.innerHeight * 0.045));
+    BIRTHDAY_CONFETTI.forEach(([emoji, x, y], index) => {
+      const piece = document.createElement('span');
+      const horizontalDirection = x < 50 ? 1 : -1;
+      const verticalDirection = y < 50 ? -1 : 1;
+      piece.textContent = emoji;
+      piece.style.setProperty('--x', `${x}%`);
+      piece.style.setProperty('--y', `${y}%`);
+      piece.style.setProperty('--drift-x', `${horizontalDirection * horizontalExit * 0.55}px`);
+      piece.style.setProperty('--drift-y', `${verticalDirection * verticalExit * 0.55}px`);
+      piece.style.setProperty('--exit-x', `${horizontalDirection * horizontalExit}px`);
+      piece.style.setProperty('--exit-y', `${verticalDirection * verticalExit}px`);
+      piece.style.setProperty('--delay', `${(index % 6) * 45 + Math.floor(index / 6) * 30}ms`);
+      popout.appendChild(piece);
+    });
+    document.body.appendChild(popout);
     window.setTimeout(() => {
       popout.remove();
-      document.body.classList.remove('birthday-entering');
-    }, 1700);
+      if (!document.querySelector('.birthday-entry-popout')) {
+        document.body.classList.remove('birthday-entering');
+      }
+    }, 4900);
   }
 
   function addGiftsSection() {
