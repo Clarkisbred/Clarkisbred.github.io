@@ -1,11 +1,10 @@
 (function () {
   const THEME_KEY = 'breduck-site-theme';
-  const PARTY_HAT_IMAGE = 'Party Hat Duck.png';
-  const FESTIVE_DUCK_IMAGE = 'Festive Duck.png';
+  const PARTY_HAT_IMAGE = 'js/images/Party Hat Duck.png';
   const GIFT_CARDS = [
-    { name: 'GCash', image: 'GCASH.png' },
-    { name: 'MariBank', image: 'MARIBANK.png' },
-    { name: 'BPI', image: 'BPI.png' },
+    { name: 'GCash', image: 'js/images/GCASH.jpg' },
+    { name: 'MariBank', image: 'js/images/MARIBANK.jpg' },
+    { name: 'BPI', image: 'js/images/BPI.jpg' },
   ];
   const birthdayHeroCopy = `
     <strong class="birthday-hero-heading">🎂 Bread + Duck = BreDuck! 🦆</strong>
@@ -55,52 +54,22 @@
   function setBirthdayPfps() {
     document.querySelectorAll('img').forEach((image) => {
       const currentSource = image.dataset.birthdayDefaultSrc || image.getAttribute('src') || '';
-      if (!currentSource.toLowerCase().includes('breduck.png') || image.closest('.about-visual')) return;
+      const sourceIsBreDuck = /(?:^|\/)breduck(?:-[^/]+)?\.png(?:$|\?)/i.test(currentSource);
+      if (
+        !sourceIsBreDuck &&
+        !image.closest('.about-visual')
+      ) return;
 
       if (!image.dataset.birthdayDefaultSrc) image.dataset.birthdayDefaultSrc = currentSource;
-      const host = image.parentElement;
-      if (host && !host.querySelector(':scope > .birthday-hat-badge')) {
-        host.classList.add('birthday-pfp-host');
-        const badge = document.createElement('span');
-        badge.className = 'birthday-hat-badge';
-        badge.setAttribute('aria-hidden', 'true');
-        host.appendChild(badge);
-      }
 
       if (isBirthdayTheme) {
-        image.onerror = function () {
-          image.onerror = null;
-          image.src = image.dataset.birthdayDefaultSrc || 'BreDuck.png';
-        };
-        image.src = PARTY_HAT_IMAGE;
-      } else {
-        image.onerror = null;
-        image.src = image.dataset.birthdayDefaultSrc;
-        if (host) {
-          host.classList.remove('birthday-pfp-host');
-          host.querySelector(':scope > .birthday-hat-badge')?.remove();
+        if (image.getAttribute('src') !== PARTY_HAT_IMAGE) {
+          image.setAttribute('src', PARTY_HAT_IMAGE);
         }
+      } else if (image.getAttribute('src') !== image.dataset.birthdayDefaultSrc) {
+        image.setAttribute('src', image.dataset.birthdayDefaultSrc);
       }
     });
-  }
-
-  function setAboutImage() {
-    const image = document.querySelector('.about-visual img');
-    if (!image) return;
-    if (!image.dataset.birthdayDefaultSrc) {
-      image.dataset.birthdayDefaultSrc = image.getAttribute('src') || 'BreDuck.png';
-    }
-
-    if (isBirthdayTheme) {
-      image.onerror = function () {
-        image.onerror = null;
-        image.src = 'BreDucko.png';
-      };
-      image.src = FESTIVE_DUCK_IMAGE;
-    } else {
-      image.onerror = null;
-      image.src = image.dataset.birthdayDefaultSrc;
-    }
   }
 
   function syncNavLinks() {
@@ -229,17 +198,30 @@
     const about = document.querySelector('.about-text > p');
     applyCopy(about, birthdayAboutCopy, true);
     setBirthdayPfps();
-    setAboutImage();
     syncNavLinks();
     const select = document.getElementById('bdSiteThemeSelect');
     if (select) select.value = isBirthdayTheme ? 'birthday' : 'default';
   }
 
-  applyTheme(getSavedTheme());
-
-  const observer = new MutationObserver(() => {
+  function initialize() {
     applyTheme(getSavedTheme());
     syncAdminThemeControl();
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+
+    const portfolioRoot = document.getElementById('portfolio-root');
+    if (portfolioRoot && !document.getElementById('about')) {
+      const observer = new MutationObserver(() => {
+        if (!document.getElementById('about')) return;
+        observer.disconnect();
+        applyTheme(getSavedTheme());
+        syncAdminThemeControl();
+      });
+      observer.observe(portfolioRoot, { childList: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
+  }
 })();
