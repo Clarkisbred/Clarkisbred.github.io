@@ -325,16 +325,39 @@ body.birthday-theme .facts-grid {
 .birthday-gift-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 0.8rem;
   margin-top: 2.2rem;
+  padding: 1.2rem 0.5rem;
 }
 
 .birthday-gift-card {
+  position: relative;
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 14px 35px rgba(92, 48, 77, 0.06);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.birthday-gift-card:nth-child(1) {
+  transform: rotate(-4deg) translateY(0.35rem);
+}
+
+.birthday-gift-card:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-0.2rem);
+}
+
+.birthday-gift-card:nth-child(3) {
+  transform: rotate(4deg) translateY(0.35rem);
+}
+
+.birthday-gift-card:hover {
+  z-index: 2;
+  border-color: var(--yellow);
+  box-shadow: 0 20px 42px rgba(156, 61, 104, 0.2);
+  transform: translateY(-0.65rem) rotate(0) scale(1.035);
 }
 
 .birthday-gift-card h3 {
@@ -448,6 +471,15 @@ body.birthday-theme .facts-grid {
 
   .birthday-gift-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .birthday-gift-card:nth-child(n) {
+    transform: none;
+  }
+
+  .birthday-gift-card:hover {
+    transform: translateY(-0.4rem) scale(1.02);
   }
 
   body.birthday-theme .hero-sub {
@@ -458,6 +490,8 @@ body.birthday-theme .facts-grid {
 @media (max-width: 520px) {
   .birthday-gift-grid {
     grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 0.5rem 0;
   }
 
   .birthday-qr-frame,
@@ -479,5 +513,9 @@ body.birthday-theme .facts-grid {
 
   .birthday-entry-popout {
     display: none;
+  }
+
+  .birthday-gift-card {
+    transition: none;
   }
 }
