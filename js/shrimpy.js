@@ -120,11 +120,10 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
     clearSP();
     spPicker.style.display = 'none';
     spIntro.style.display = '';
-    spMessages.innerHTML = '';
-    // re-inject (they got cleared)
-    spMessages.innerHTML = `
-      <div class="bd-session-picker" id="spSessionPicker" style="display:none;"></div>
-      <div class="bd-chat-intro" id="spChatIntro"></div>`;
+    spMessages.querySelectorAll('.bd-msg').forEach(message => message.remove());
+    spMessages.scrollTop = 0;
+    spInput.value = '';
+    spInput.style.height = 'auto';
   });
 
   // ── Open/Close ──────────────────────────────────────────────────────────────
@@ -337,6 +336,13 @@ You adapt completely to what the conversation needs — daily help, fun facts, r
   spInput && spInput.addEventListener('input', () => {
     spInput.style.height = 'auto';
     spInput.style.height = Math.min(spInput.scrollHeight, 100) + 'px';
+  });
+  spIntro && spIntro.querySelectorAll('.bd-starter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!spInput) return;
+      spInput.value = btn.dataset.msg;
+      spLaunch();
+    });
   });
   spInput && spInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); spLaunch(); } });
   spSendBtn && spSendBtn.addEventListener('click', spLaunch);

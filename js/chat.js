@@ -144,11 +144,10 @@ You adapt completely to what the conversation calls for — daily help, fun fact
     clearPond();
     hideNestPicker();
     pondIntro.style.display = '';
-    chatScroll.innerHTML = '';
-    // re-inject session picker and intro (they got cleared)
-    chatScroll.innerHTML = `
-      <div class="bd-session-picker" id="bdSessionPicker" style="display:none;"></div>
-      <div class="bd-chat-intro" id="bdChatIntro" style=""></div>`;
+    chatScroll.querySelectorAll('.bd-msg').forEach(message => message.remove());
+    chatScroll.scrollTop = 0;
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
   });
 
   // ── Profile pic sync ────────────────────────────────────────────────────────
@@ -226,7 +225,7 @@ You adapt completely to what the conversation calls for — daily help, fun fact
   });
   inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); launchBread(); } });
   throwBtn.addEventListener('click', launchBread);
-  document.querySelectorAll('.bd-starter-btn').forEach(btn => {
+  document.querySelectorAll('#bdChatIntro .bd-starter-btn').forEach(btn => {
     btn.addEventListener('click', () => { inputEl.value = btn.dataset.msg; launchBread(); });
   });
 
