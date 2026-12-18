@@ -341,23 +341,26 @@ body.birthday-theme .facts-grid {
 }
 
 .birthday-gift-card:nth-child(1) {
-  transform: rotate(-4deg) translateY(0.35rem);
+  --fan-x: 0.75rem;
+  transform: translateX(var(--fan-x)) rotate(-4deg) translateY(0.35rem);
 }
 
 .birthday-gift-card:nth-child(2) {
   z-index: 1;
+  --fan-x: 0;
   transform: translateY(-0.2rem);
 }
 
 .birthday-gift-card:nth-child(3) {
-  transform: rotate(4deg) translateY(0.35rem);
+  --fan-x: -0.75rem;
+  transform: translateX(var(--fan-x)) rotate(4deg) translateY(0.35rem);
 }
 
 .birthday-gift-card:hover {
-  z-index: 2;
+  z-index: 3;
   border-color: var(--yellow);
   box-shadow: 0 20px 42px rgba(156, 61, 104, 0.2);
-  transform: translateY(-0.65rem) rotate(0) scale(1.035);
+  transform: translateX(var(--fan-x, 0)) translateY(-0.65rem) rotate(0) scale(1.035);
 }
 
 .birthday-gift-card h3 {
@@ -475,11 +478,12 @@ body.birthday-theme .facts-grid {
   }
 
   .birthday-gift-card:nth-child(n) {
+    --fan-x: 0;
     transform: none;
   }
 
   .birthday-gift-card:hover {
-    transform: translateY(-0.4rem) scale(1.02);
+    transform: translateX(var(--fan-x, 0)) translateY(-0.4rem) scale(1.02);
   }
 
   body.birthday-theme .hero-sub {
