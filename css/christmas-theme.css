@@ -1,57 +1,57 @@
 :root[data-christmas-theme="true"][data-theme="light"] {
-  --bg: #f4f7f1;
-  --bg2: #e8efe5;
-  --surface: #fffdf8;
-  --border: #d2dfd0;
-  --text: #20352b;
-  --text2: #536b5e;
-  --text3: #718579;
-  --yellow: #d7ad4a;
-  --yellow-dark: #174a35;
-  --yellow-pale: #e3eee4;
-  --cat-bg: #173c2e;
-  --cat-border: #335a47;
-  --cat-hover: #214b39;
-  --cat-text: #f7f5e9;
-  --cat-label: #d7c788;
-  --nav-bg: rgba(244, 247, 241, 0.94);
-  --marquee-bg: #e8efe5;
-  --facts-bg: #f2efe3;
-  --facts-border: #e1d8bd;
-  --facts-label: #536b5e;
-  --footer-border: #d2dfd0;
-  --about-dashed: #d7c788;
-  --tag-color: #20352b;
-  --section-line: #d2dfd0;
-  --social-hover-bg: #e3eee4;
+  --bg: #f8efed;
+  --bg2: #edf2eb;
+  --surface: #fffaf8;
+  --border: #e5d9d6;
+  --text: #24332b;
+  --text2: #53645a;
+  --text3: #607067;
+  --yellow: #b42336;
+  --yellow-dark: #17603d;
+  --yellow-pale: #f5e8e9;
+  --cat-bg: #174c36;
+  --cat-border: #3a7755;
+  --cat-hover: #206345;
+  --cat-text: #fffdf9;
+  --cat-label: #d8eadc;
+  --nav-bg: rgba(248, 239, 237, 0.94);
+  --marquee-bg: linear-gradient(100deg, #f4e0e3 0%, #fff6f3 48%, #e5efe5 100%);
+  --facts-bg: linear-gradient(110deg, #f3e0e2 0%, #fff6f2 46%, #e5efe5 100%);
+  --facts-border: #d4e0d5;
+  --facts-label: #53645a;
+  --footer-border: #e3ddd9;
+  --about-dashed: #b9d1c1;
+  --tag-color: #fffdfc;
+  --section-line: #e5d9d6;
+  --social-hover-bg: #edf2eb;
 }
 
 :root[data-christmas-theme="true"][data-theme="dark"] {
-  --bg: #121d18;
-  --bg2: #1a2a21;
-  --surface: #203229;
-  --border: #354b3d;
-  --text: #f0f3e8;
-  --text2: #c0d0c3;
-  --text3: #97ad9d;
-  --yellow: #e0bd63;
-  --yellow-dark: #b7d6bc;
-  --yellow-pale: #273b2f;
-  --cat-bg: #16271e;
-  --cat-border: #354b3d;
-  --cat-hover: #20372a;
-  --cat-text: #f0f3e8;
-  --cat-label: #c0d0c3;
-  --nav-bg: rgba(18, 29, 24, 0.94);
-  --marquee-bg: #273b2f;
-  --facts-bg: #202b25;
-  --facts-border: #354b3d;
-  --facts-label: #c0d0c3;
-  --footer-border: #354b3d;
+  --bg: #121b17;
+  --bg2: #192720;
+  --surface: #202d25;
+  --border: #36463b;
+  --text: #f4f6f0;
+  --text2: #c1ccc4;
+  --text3: #9eada2;
+  --yellow: #ed6170;
+  --yellow-dark: #86cc9b;
+  --yellow-pale: #33252a;
+  --cat-bg: #14231b;
+  --cat-border: #354e3e;
+  --cat-hover: #1d3628;
+  --cat-text: #f4f6f0;
+  --cat-label: #c3d8c8;
+  --nav-bg: rgba(18, 27, 23, 0.94);
+  --marquee-bg: linear-gradient(100deg, #352329 0%, #25342b 52%, #1d3528 100%);
+  --facts-bg: linear-gradient(110deg, #30252a 0%, #202c25 100%);
+  --facts-border: #3b4e40;
+  --facts-label: #c1ccc4;
+  --footer-border: #36463b;
   --about-dashed: #536b5e;
-  --tag-color: #121d18;
-  --section-line: #354b3d;
-  --social-hover-bg: #20372a;
+  --tag-color: #201719;
+  --section-line: #36463b;
+  --social-hover-bg: #1d3025;
 }
 
 body.christmas-theme .hero {
@@ -61,15 +61,36 @@ body.christmas-theme .hero {
 body.christmas-theme .hero-bg {
   z-index: -1;
   background:
-    linear-gradient(to bottom, var(--bg) 0%, transparent 20%, transparent 75%, var(--bg) 100%),
-    radial-gradient(ellipse at 18% 20%, rgba(215, 173, 74, 0.13), transparent 34%),
-    radial-gradient(ellipse at 82% 72%, rgba(46, 112, 78, 0.12), transparent 38%),
-    var(--bg);
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%, transparent 82%, var(--bg) 100%),
+    radial-gradient(ellipse at 15% 54%, rgba(180, 35, 54, 0.14), transparent 58%),
+    radial-gradient(ellipse at 85% 54%, rgba(23, 96, 61, 0.16), transparent 58%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.1), transparent 58%),
+    linear-gradient(110deg, #f1dce0 0%, #fff6f2 48%, #e0eee2 100%);
 }
 
-body.christmas-theme .hero > :not(.hero-bg):not(.christmas-snow) {
+body.christmas-theme .hero > :not(.hero-bg):not(.christmas-snow):not(.christmas-entry-popout) {
   position: relative;
   z-index: 1;
+}
+
+body.christmas-theme .hero-sub {
+  max-width: 680px;
+  color: var(--text2);
+}
+
+body.christmas-theme .hero-sub p {
+  margin-bottom: 0.9rem;
+}
+
+body.christmas-theme .hero-sub p:last-child {
+  margin-bottom: 0;
+}
+
+.christmas-hero-heading {
+  display: block;
+  margin-bottom: 0.8rem;
+  color: var(--text);
+  font-size: 1.12rem;
 }
 
 body.christmas-theme .hero-eyebrow,
@@ -79,7 +100,7 @@ body.christmas-theme .section-label {
 
 body.christmas-theme .hero-profile {
   border: 2px solid var(--yellow);
-  box-shadow: 0 0 0 6px rgba(215, 173, 74, 0.12);
+  box-shadow: 0 0 0 6px rgba(180, 35, 54, 0.14);
 }
 
 body.christmas-theme .hero-title em {
@@ -97,6 +118,119 @@ body.christmas-theme .tag {
   border-radius: 999px;
 }
 
+body.christmas-theme .btn-primary {
+  color: #fff;
+}
+
+body.christmas-theme .about-visual {
+  background: linear-gradient(135deg, #f2dce0 0%, #e2eee3 100%);
+  border: 8px solid var(--surface);
+  border-radius: 48% 52% 46% 54% / 52% 44% 56% 48%;
+  box-shadow: 0 22px 50px rgba(23, 96, 61, 0.14);
+}
+
+body.christmas-theme .about-visual::before {
+  inset: 14px;
+  border: 1px dashed rgba(180, 35, 54, 0.32);
+  border-radius: inherit;
+}
+
+body.christmas-theme .christmas-about-wish {
+  margin-top: 1.8rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--yellow);
+  color: var(--yellow-dark);
+  font-weight: 600;
+}
+
+body.christmas-theme .facts {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 28%, transparent 72%, var(--bg) 100%),
+    linear-gradient(110deg, rgba(180, 35, 54, 0.08) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(23, 96, 61, 0.1) 100%),
+    var(--bg);
+}
+
+body.christmas-theme .facts-grid {
+  gap: 1rem;
+  border: 0;
+}
+
+body.christmas-theme .fact-card {
+  border-radius: 16px;
+}
+
+body.christmas-theme .christmas-gifts {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%, transparent 82%, var(--bg) 100%),
+    radial-gradient(ellipse at 12% 18%, rgba(180, 35, 54, 0.08), transparent 34%),
+    linear-gradient(112deg, rgba(180, 35, 54, 0.035) 0%, rgba(255, 255, 255, 0.18) 48%, rgba(23, 96, 61, 0.09) 100%),
+    var(--bg2);
+}
+
+body.christmas-theme .christmas-gifts .birthday-gifts-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+body.christmas-theme .christmas-gifts .birthday-gifts-intro {
+  max-width: 600px;
+  color: var(--text2);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+:root[data-christmas-theme="true"][data-theme="dark"] body.christmas-theme .about-visual {
+  background: linear-gradient(135deg, #3a282d 0%, #1d3628 100%);
+}
+
+body.christmas-theme .christmas-gift-card {
+  border-top: 3px solid var(--yellow);
+  background: linear-gradient(145deg, var(--surface), var(--bg2));
+  box-shadow: 0 14px 35px rgba(23, 76, 54, 0.1);
+}
+
+body.christmas-theme .christmas-gift-card:nth-child(2) {
+  border-top-color: var(--yellow-dark);
+}
+
+body.christmas-theme .christmas-gift-card:nth-child(3) {
+  border-top-color: var(--facts-border);
+}
+
+body.christmas-theme .christmas-gift-card h3::before {
+  margin-right: 0.5rem;
+  content: '🎁';
+}
+
+body.christmas-theme .christmas-gift-card:hover {
+  border-color: var(--yellow);
+  box-shadow: 0 20px 42px rgba(180, 35, 54, 0.18);
+}
+
+:root[data-christmas-theme="true"][data-theme="dark"] body.christmas-theme .hero-bg {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 24%, transparent 76%, var(--bg) 100%),
+    radial-gradient(ellipse at 15% 54%, rgba(237, 97, 112, 0.12), transparent 58%),
+    radial-gradient(ellipse at 85% 54%, rgba(134, 204, 155, 0.12), transparent 58%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.035), transparent 58%),
+    var(--bg);
+}
+
+:root[data-christmas-theme="true"][data-theme="dark"] body.christmas-theme .facts {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 28%, transparent 72%, var(--bg) 100%),
+    linear-gradient(110deg, rgba(237, 97, 112, 0.1) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(134, 204, 155, 0.12) 100%),
+    var(--bg);
+}
+
+:root[data-christmas-theme="true"][data-theme="dark"] body.christmas-theme .christmas-gifts {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, transparent 18%, transparent 82%, var(--bg) 100%),
+    radial-gradient(ellipse at 12% 18%, rgba(237, 97, 112, 0.1), transparent 34%),
+    linear-gradient(112deg, rgba(237, 97, 112, 0.045) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(134, 204, 155, 0.1) 100%),
+    var(--bg2);
+}
+
 .christmas-snow {
   position: absolute;
   z-index: 0;
@@ -109,9 +243,10 @@ body.christmas-theme .tag {
   position: absolute;
   top: -1.5rem;
   left: var(--snow-x);
-  color: var(--snow-color, rgba(255, 255, 255, 0.72));
+  color: var(--snow-color, rgba(255, 255, 255, 0.94));
   font-size: var(--snow-size);
   opacity: 0;
+  text-shadow: 0 1px 3px rgba(23, 76, 54, 0.78), 0 0 7px rgba(180, 35, 54, 0.45);
   animation: christmas-fall var(--snow-duration) linear var(--snow-delay) infinite;
 }
 
@@ -122,9 +257,48 @@ body.christmas-theme .tag {
   100% { opacity: 0; transform: translate3d(var(--snow-drift), 110vh, 0) rotate(260deg); }
 }
 
+.christmas-entry-popout {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-entry-popout span {
+  display: block;
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  font-size: var(--size);
+  line-height: 1;
+  filter: drop-shadow(0 3px 10px rgba(23, 76, 54, 0.28));
+  animation: christmas-confetti-pop 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--delay);
+}
+
+@keyframes christmas-confetti-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(var(--start-rotation)); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(var(--peak-rotation)); }
+  58% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(1) rotate(var(--drift-rotation));
+  }
+  88% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))) scale(0.96) rotate(var(--drift-rotation));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--exit-x)), calc(-50% + var(--exit-y))) scale(0.6) rotate(var(--end-rotation));
+  }
+}
+
 .christmas-countdown {
-  width: min(100% - 2rem, 520px);
-  margin: 1.4rem auto 0;
+  width: min(100% - 7rem, 520px);
+  margin: 0 auto;
   padding: 1rem 1.2rem 1.1rem;
   border: 1px solid var(--border);
   border-top: 3px solid var(--yellow);
@@ -132,6 +306,55 @@ body.christmas-theme .tag {
   background: var(--surface);
   color: var(--text);
   text-align: center;
+  animation: christmas-countdown-breathe 7s ease-in-out infinite;
+}
+
+@keyframes christmas-countdown-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.006);
+  }
+}
+
+.christmas-countdown-scene {
+  position: relative;
+  width: min(100%, 660px);
+  margin: 1.4rem auto 0;
+}
+
+.christmas-countdown-tree {
+  position: absolute;
+  z-index: 2;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.15));
+  animation: christmas-tree-idle 3.8s ease-in-out infinite;
+}
+
+.christmas-countdown-tree-left {
+  bottom: 0.35rem;
+  left: 0.5rem;
+  animation-delay: -1.1s;
+}
+
+.christmas-countdown-tree-center {
+  top: -1.35rem;
+  left: 50%;
+  font-size: 1.15rem;
+  animation-delay: -2.4s;
+}
+
+.christmas-countdown-tree-right {
+  right: 0.5rem;
+  bottom: 0.25rem;
+  animation-delay: -2s;
+}
+
+@keyframes christmas-tree-idle {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
 }
 
 .christmas-countdown-label {
@@ -147,6 +370,10 @@ body.christmas-theme .tag {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
+}
+
+.christmas-countdown-time[hidden] {
+  display: none;
 }
 
 .christmas-countdown-unit {
@@ -169,12 +396,6 @@ body.christmas-theme .tag {
   text-transform: uppercase;
 }
 
-.christmas-countdown-note {
-  margin: 0.7rem 0 0;
-  color: var(--text3);
-  font-size: 0.7rem;
-}
-
 .christmas-countdown.is-celebration {
   padding-block: 1.35rem;
 }
@@ -185,18 +406,66 @@ body.christmas-theme .tag {
 }
 
 @media (max-width: 520px) {
+  body.christmas-theme .hero-cta {
+    margin-bottom: 2rem;
+  }
+
+  body.christmas-theme .hero-cta .btn-primary {
+    max-width: 220px;
+  }
+
+  .christmas-countdown-scene {
+    width: calc(100% + 1.5rem);
+    margin-left: -0.75rem;
+  }
+
   .christmas-countdown {
-    width: calc(100% - 2.5rem);
+    width: calc(100% - 3.5rem);
     padding: 0.9rem 0.8rem;
   }
 
   .christmas-countdown-time {
     gap: 0.3rem;
   }
+
+  .christmas-countdown-tree-left {
+    left: 0.1rem;
+  }
+
+  .christmas-countdown-tree-right {
+    right: 0.1rem;
+  }
+}
+
+@media (min-width: 769px) {
+  body.christmas-theme .hero {
+    padding-top: 3.5rem;
+    padding-bottom: 1.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .christmas-snowflake {
-    display: none;
+    top: var(--snow-y);
+    opacity: 0.88;
+    animation: none;
+  }
+
+  .christmas-countdown-tree {
+    animation: none;
+  }
+
+  .christmas-entry-popout span {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .christmas-gift-card {
+    transition: none;
+  }
+
+  .christmas-countdown {
+    animation: none;
   }
 }

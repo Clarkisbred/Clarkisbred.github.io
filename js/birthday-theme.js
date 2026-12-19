@@ -1,5 +1,6 @@
 (function () {
   const PARTY_HAT_IMAGE = 'js/images/Party Hat Duck.png';
+  const CHRISTMAS_DUCK_IMAGE = 'js/images/Christmas Duck.png';
   const THEME_SYNC_INTERVAL = 15000;
   const GIFT_CARDS = [
     { name: 'GCash', image: 'js/images/GCASH.png' },
@@ -7,6 +8,7 @@
     { name: 'BPI', image: 'js/images/BPI.png' },
   ];
   const BIRTHDAY_CONFETTI = ['🎉', '✨', '🎂', '🎈', '🦆', '🎁', '🥳', '⭐', '🎊', '💖'];
+  const CHRISTMAS_CONFETTI = ['🎄', '🎁', '❄️', '☃️', '🦌', '⭐', '✨', '🎅', '🔔', '🛷'];
   const birthdayHeroCopy = `
     <strong class="birthday-hero-heading"> Bread + Duck = BreDuck! </strong>
     <p>QUACK! It's my birthday today! Another year older, another year wiser (debatable), and another year of pretending my code works on the first try.</p>
@@ -26,6 +28,15 @@
     <p>QUACK responsibly. </p>`;
   const birthdayEyebrowCopy = "IT'S DECEMBER 18 AND IT'S BREDUCK'S BIRTHDAY";
   const birthdayAnonymousTitle = 'wish me<br><em style="font-style:italic;color:var(--yellow-dark)">Happy Birthday!</em>';
+  const christmasHeroCopy = `
+    <strong class="christmas-hero-heading">Bread + Duck = BreDuck!</strong>
+    <p>A Computer Science student at Ateneo de Davao University with a love for coding, ducks, and all things festive. I enjoy building things for the web, from frontend designs to backend systems, and experimenting with different technologies along the way. My usual tools include Python, SQL, Java, React, HTML, and CSS.</p>
+    <p>Just a little duck spending the holidays turning ideas into code, one project at a time.</p>`;
+  const christmasAboutCopy = `
+    <p>Hi, I’m Clark Hilario, but most people know me as BreDuck. I’m a Computer Science student at Ateneo de Davao University who enjoys coding, building things for the web, and exploring new technologies. From frontend and backend development to databases and everything in between, I’m always tinkering with something new.</p>
+    <p>Just a duck with a keyboard, a head full of ideas, and probably too many projects on my Christmas wishlist. Spending the holidays turning coffee-fueled ideas into code, one project at a time.</p>
+    <p class="christmas-about-wish">Wishing everyone a cozy Christmas, a season full of good ideas, and a new year filled with exciting things to build!</p>`;
+  const christmasAnonymousTitle = 'Share a little<br><em style="font-style:italic;color:var(--yellow)">Christmas joy!</em>';
   const originalCopy = new WeakMap();
   const originalHeroCtaHref = new WeakMap();
   let activeTheme = 'default';
@@ -40,17 +51,12 @@
       originalCopy.set(element, asHtml ? element.innerHTML : element.textContent);
     }
 
-    if (isBirthdayTheme) {
-      if (asHtml && element.innerHTML !== copy) element.innerHTML = copy;
-      else if (!asHtml && element.textContent !== copy) element.textContent = copy;
-    } else if (asHtml && element.innerHTML !== originalCopy.get(element)) {
-      element.innerHTML = originalCopy.get(element);
-    } else if (!asHtml && element.textContent !== originalCopy.get(element)) {
-      element.textContent = originalCopy.get(element);
-    }
+    const nextCopy = copy === null ? originalCopy.get(element) : copy;
+    if (asHtml && element.innerHTML !== nextCopy) element.innerHTML = nextCopy;
+    else if (!asHtml && element.textContent !== nextCopy) element.textContent = nextCopy;
   }
 
-  function applyBirthdayGiftCta() {
+  function applyThemeGiftCta() {
     const cta = document.querySelector('.hero-cta .btn-primary');
     if (!cta) return;
 
@@ -58,7 +64,8 @@
       originalHeroCtaHref.set(cta, cta.getAttribute('href'));
     }
 
-    if (isBirthdayTheme) {
+    const hasGiftSection = isBirthdayTheme || activeTheme === 'christmas';
+    if (hasGiftSection) {
       cta.setAttribute('href', '#gifts');
     } else {
       const originalHref = originalHeroCtaHref.get(cta);
@@ -66,34 +73,46 @@
       else cta.setAttribute('href', originalHref);
     }
 
-    applyCopy(cta, 'Send Gifts', false);
+    const label = isBirthdayTheme
+      ? 'Send Gifts'
+      : activeTheme === 'christmas'
+        ? 'Send Holiday Gifts'
+        : null;
+    applyCopy(cta, label, false);
   }
 
-  function setBirthdayPfps() {
-    document.querySelectorAll('img').forEach((image) => {
-      const currentSource = image.dataset.birthdayDefaultSrc || image.getAttribute('src') || '';
-      const sourceIsBreDuck = /(?:^|\/)breduck(?:-[^/]+)?\.png(?:$|\?)/i.test(currentSource);
-      if (
-        !sourceIsBreDuck &&
-        !image.closest('.about-visual')
-      ) return;
-
-      if (!image.dataset.birthdayDefaultSrc) image.dataset.birthdayDefaultSrc = currentSource;
-
-      if (isBirthdayTheme) {
-        if (image.getAttribute('src') !== PARTY_HAT_IMAGE) {
-          image.setAttribute('src', PARTY_HAT_IMAGE);
-        }
-      } else if (image.getAttribute('src') !== image.dataset.birthdayDefaultSrc) {
-        image.setAttribute('src', image.dataset.birthdayDefaultSrc);
+  function setThemePfps() {
+    const themeImage = isBirthdayTheme
+      ? PARTY_HAT_IMAGE
+      : activeTheme === 'christmas'
+        ? CHRISTMAS_DUCK_IMAGE
+        : null;
+    const mainProfileImage = document.querySelector('.hero-profile img');
+    const applyProfileImage = (image) => {
+      if (!image.dataset.birthdayDefaultSrc) {
+        image.dataset.birthdayDefaultSrc = image.getAttribute('src') || '';
       }
+      const source = themeImage || image.dataset.birthdayDefaultSrc;
+      if (image.getAttribute('src') !== source) image.setAttribute('src', source);
+    };
+
+    if (mainProfileImage) applyProfileImage(mainProfileImage);
+
+    document.querySelectorAll('img').forEach((image) => {
+      if (image === mainProfileImage) return;
+      const currentSource = image.dataset.birthdayDefaultSrc || image.getAttribute('src') || '';
+      if (
+        /(?:^|\/)breduck(?:-[^/]+)?\.png(?:$|\?)/i.test(currentSource)
+        || image.closest('.about-visual')
+      ) applyProfileImage(image);
     });
   }
 
   function syncNavLinks() {
+    const showGiftLink = isBirthdayTheme || activeTheme === 'christmas';
     document.querySelectorAll('.nav-links, .mobile-nav').forEach((list) => {
       let item = list.querySelector('.birthday-nav-item');
-      if (isBirthdayTheme && !item) {
+      if (showGiftLink && !item) {
         item = document.createElement(list.classList.contains('nav-links') ? 'li' : 'a');
         item.className = list.classList.contains('nav-links') ? 'birthday-nav-item' : 'mobile-link birthday-nav-item';
         if (item.tagName === 'LI') {
@@ -106,7 +125,7 @@
           item.textContent = 'Gifts';
         }
         list.appendChild(item);
-      } else if (!isBirthdayTheme) {
+      } else if (!showGiftLink) {
         item?.remove();
       }
     });
@@ -167,19 +186,65 @@
     }, 3000);
   }
 
-  function addGiftsSection() {
+  function popChristmasEntrance() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+
+    document.querySelectorAll('.christmas-entry-popout').forEach((item) => item.remove());
+    const popout = document.createElement('div');
+    popout.className = 'christmas-entry-popout';
+    popout.setAttribute('aria-hidden', 'true');
+    popout.style.height = `${Math.min(hero.clientHeight, window.innerHeight)}px`;
+    const horizontalExit = Math.min(30, Math.max(10, window.innerWidth * 0.03));
+    const verticalExit = Math.min(36, Math.max(14, window.innerHeight * 0.045));
+    const randomBetween = (minimum, maximum) => minimum + Math.random() * (maximum - minimum);
+    for (let index = 0; index < 24; index += 1) {
+      const piece = document.createElement('span');
+      const horizontalDirection = Math.random() < 0.5 ? -1 : 1;
+      const verticalDirection = Math.random() < 0.5 ? -1 : 1;
+      const startRotation = randomBetween(-45, 45);
+      piece.textContent = CHRISTMAS_CONFETTI[Math.floor(Math.random() * CHRISTMAS_CONFETTI.length)];
+      piece.style.setProperty('--x', `${randomBetween(12, 88)}%`);
+      piece.style.setProperty('--y', `${randomBetween(10, 90)}%`);
+      piece.style.setProperty('--size', `${randomBetween(1.7, 2.8)}rem`);
+      piece.style.setProperty('--start-rotation', `${startRotation}deg`);
+      piece.style.setProperty('--peak-rotation', `${randomBetween(-20, 20)}deg`);
+      piece.style.setProperty('--drift-rotation', `${randomBetween(-35, 35)}deg`);
+      piece.style.setProperty('--end-rotation', `${startRotation + randomBetween(-50, 50)}deg`);
+      piece.style.setProperty('--drift-x', `${horizontalDirection * horizontalExit * 0.55}px`);
+      piece.style.setProperty('--drift-y', `${verticalDirection * verticalExit * 0.55}px`);
+      piece.style.setProperty('--exit-x', `${horizontalDirection * horizontalExit}px`);
+      piece.style.setProperty('--exit-y', `${verticalDirection * verticalExit}px`);
+      piece.style.setProperty('--delay', `${randomBetween(0, 260)}ms`);
+      popout.appendChild(piece);
+    }
+    hero.appendChild(popout);
+    window.setTimeout(() => popout.remove(), 3000);
+  }
+
+  function addGiftsSection(theme) {
     if (document.getElementById('gifts')) return;
     const categories = document.getElementById('categories');
     if (!categories) return;
 
+    const isChristmasTheme = theme === 'christmas';
+    const titleId = isChristmasTheme ? 'christmas-gifts-title' : 'birthday-gifts-title';
     const section = document.createElement('section');
     section.id = 'gifts';
-    section.className = 'birthday-gifts';
-    section.setAttribute('aria-labelledby', 'birthday-gifts-title');
-    section.innerHTML = `
+    section.className = isChristmasTheme ? 'christmas-gifts' : 'birthday-gifts';
+    section.setAttribute('aria-labelledby', titleId);
+    section.innerHTML = isChristmasTheme
+      ? `
+      <div class="birthday-gifts-inner">
+        <p class="section-label">Holiday kindness</p>
+        <h2 class="section-title" id="${titleId}">Gifts for the holidays.</h2>
+        <p class="birthday-gifts-intro">Want to send a little holiday treat? Scan a QR code below. Your kind wishes are a gift, too!</p>
+        <div class="birthday-gift-grid" role="list" aria-live="polite"></div>
+      </div>`
+      : `
       <div class="birthday-gifts-inner">
         <p class="section-label">Birthday kindness</p>
-        <h2 class="section-title" id="birthday-gifts-title">Gifts for the birthday duck.</h2>
+        <h2 class="section-title" id="${titleId}">Gifts for the birthday duck.</h2>
         <p class="birthday-gifts-intro">Want to send a little birthday treat? Scan a QR code below. Your kind wishes are a gift, too!</p>
         <div class="birthday-gift-grid" role="list" aria-live="polite"></div>
       </div>`;
@@ -187,7 +252,9 @@
     const grid = section.querySelector('.birthday-gift-grid');
     GIFT_CARDS.forEach(({ name, image }) => {
       const card = document.createElement('article');
-      card.className = 'birthday-gift-card';
+      card.className = isChristmasTheme
+        ? 'birthday-gift-card christmas-gift-card'
+        : 'birthday-gift-card';
       card.setAttribute('role', 'listitem');
       const title = document.createElement('h3');
       title.textContent = name;
@@ -195,7 +262,7 @@
       frame.className = 'birthday-qr-frame';
       const qr = document.createElement('img');
       qr.src = image;
-      qr.alt = `${name} birthday gift QR code`;
+      qr.alt = `${name} ${isChristmasTheme ? 'holiday' : 'birthday'} gift QR code`;
       qr.loading = 'lazy';
       const placeholder = document.createElement('div');
       placeholder.className = 'birthday-qr-placeholder';
@@ -272,13 +339,29 @@
 
   function applyTheme(theme) {
     const enteringBirthday = theme === 'birthday' && !isBirthdayTheme;
+    const enteringChristmas = theme === 'christmas' && activeTheme !== 'christmas';
     activeTheme = theme;
     isBirthdayTheme = theme === 'birthday';
+    const giftSection = document.getElementById('gifts');
+    const giftSectionClass = theme === 'christmas'
+      ? 'christmas-gifts'
+      : theme === 'birthday'
+        ? 'birthday-gifts'
+        : null;
+    if (giftSection && (!giftSectionClass || !giftSection.classList.contains(giftSectionClass))) {
+      giftSection.remove();
+    }
+
     if (isBirthdayTheme) {
       document.documentElement.dataset.birthdayTheme = 'true';
       document.body.classList.add('birthday-theme');
       addBirthdayDecor();
-      addGiftsSection();
+      addGiftsSection('birthday');
+    } else if (theme === 'christmas') {
+      delete document.documentElement.dataset.birthdayTheme;
+      document.body.classList.remove('birthday-theme');
+      document.querySelector('.birthday-balloons')?.remove();
+      addGiftsSection('christmas');
     } else {
       delete document.documentElement.dataset.birthdayTheme;
       document.body.classList.remove('birthday-theme');
@@ -287,18 +370,24 @@
     }
 
     window.setChristmasTheme?.(theme === 'christmas');
-    applyBirthdayGiftCta();
+    applyThemeGiftCta();
     const hero = document.querySelector('.hero-sub');
-    applyCopy(hero, birthdayHeroCopy, true);
-    applyCopy(document.querySelector('.hero-eyebrow'), birthdayEyebrowCopy, false);
+    const isChristmasTheme = theme === 'christmas';
+    applyCopy(hero, isBirthdayTheme ? birthdayHeroCopy : isChristmasTheme ? christmasHeroCopy : null, true);
+    applyCopy(document.querySelector('.hero-eyebrow'), isBirthdayTheme ? birthdayEyebrowCopy : null, false);
     const about = document.querySelector('.about-text > p');
-    applyCopy(about, birthdayAboutCopy, true);
-    applyCopy(document.querySelector('.anon-header .section-title'), birthdayAnonymousTitle, true);
-    setBirthdayPfps();
+    applyCopy(about, isBirthdayTheme ? birthdayAboutCopy : isChristmasTheme ? christmasAboutCopy : null, true);
+    applyCopy(
+      document.querySelector('.anon-header .section-title'),
+      isBirthdayTheme ? birthdayAnonymousTitle : isChristmasTheme ? christmasAnonymousTitle : null,
+      true,
+    );
+    setThemePfps();
     syncNavLinks();
     const select = document.getElementById('bdSiteThemeSelect');
     if (select) select.value = activeTheme;
     if (enteringBirthday) popBirthdayEntrance();
+    if (enteringChristmas) popChristmasEntrance();
   }
 
   async function syncThemeFromServer() {

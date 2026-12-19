@@ -14,6 +14,7 @@
       flake.className = 'christmas-snowflake';
       flake.textContent = Math.random() > 0.65 ? '✦' : '❄';
       flake.style.setProperty('--snow-x', `${Math.random() * 100}%`);
+      flake.style.setProperty('--snow-y', `${Math.random() * 100}%`);
       flake.style.setProperty('--snow-size', `${0.55 + Math.random() * 0.75}rem`);
       flake.style.setProperty('--snow-duration', `${8 + Math.random() * 12}s`);
       flake.style.setProperty('--snow-delay', `${-Math.random() * 18}s`);
@@ -38,11 +39,20 @@
         <div class="christmas-countdown-unit"><span class="christmas-countdown-value" data-unit="hours">00</span><span class="christmas-countdown-unit-label">Hours</span></div>
         <div class="christmas-countdown-unit"><span class="christmas-countdown-value" data-unit="minutes">00</span><span class="christmas-countdown-unit-label">Minutes</span></div>
         <div class="christmas-countdown-unit"><span class="christmas-countdown-value" data-unit="seconds">00</span><span class="christmas-countdown-unit-label">Seconds</span></div>
-      </div>
-      <p class="christmas-countdown-note">Countdown follows your device's local time zone.</p>`;
+      </div>`;
+    const scene = document.createElement('div');
+    scene.className = 'christmas-countdown-scene';
+    ['left', 'center', 'right'].forEach((position) => {
+      const tree = document.createElement('span');
+      tree.className = `christmas-countdown-tree christmas-countdown-tree-${position}`;
+      tree.textContent = '🎄';
+      tree.setAttribute('aria-hidden', 'true');
+      scene.appendChild(tree);
+    });
+    scene.appendChild(countdown);
     const cta = hero.querySelector('.hero-cta');
-    if (cta) cta.before(countdown);
-    else hero.appendChild(countdown);
+    if (cta) cta.before(scene);
+    else hero.appendChild(scene);
     updateCountdown();
     countdownInterval = window.setInterval(updateCountdown, 1000);
   }
@@ -54,21 +64,19 @@
     const now = new Date();
     const year = now.getFullYear();
     const christmas = new Date(year, 11, 25);
-    const dayAfterChristmas = new Date(year, 11, 26);
+    const newYearCountdownStart = new Date(year, 11, 26, 8, 0, 0);
     const newYear = new Date(year + 1, 0, 1);
     const label = countdown.querySelector('.christmas-countdown-label');
     const time = countdown.querySelector('.christmas-countdown-time');
-    const note = countdown.querySelector('.christmas-countdown-note');
     let target;
 
     if (now < christmas) {
       target = christmas;
       label.textContent = 'Countdown to Christmas';
-    } else if (now < dayAfterChristmas) {
+    } else if (now < newYearCountdownStart) {
       countdown.classList.add('is-celebration');
-      label.textContent = 'Merry Christmas!';
+      label.textContent = 'Wishing you all a Merry Christmas!';
       time.hidden = true;
-      note.textContent = 'The New Year countdown begins tomorrow.';
       return;
     } else if (now < newYear) {
       target = newYear;
@@ -80,7 +88,6 @@
 
     countdown.classList.remove('is-celebration');
     time.hidden = false;
-    note.textContent = "Countdown follows your device's local time zone.";
     const remaining = Math.max(0, target.getTime() - now.getTime());
     const totalSeconds = Math.floor(remaining / 1000);
     const values = {
@@ -105,7 +112,8 @@
       addCountdown();
     } else {
       document.querySelector('.christmas-snow')?.remove();
-      document.getElementById('christmas-countdown')?.remove();
+      document.getElementById('christmas-countdown')?.closest('.christmas-countdown-scene')?.remove();
+      document.querySelectorAll('.christmas-entry-popout').forEach((popout) => popout.remove());
       window.clearInterval(countdownInterval);
       countdownInterval = 0;
     }
