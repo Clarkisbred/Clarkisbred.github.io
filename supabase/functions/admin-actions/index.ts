@@ -100,8 +100,8 @@ Deno.serve(async (request) => {
     }
 
     if (body.action === 'theme-update') {
-      if (body.theme !== 'default' && body.theme !== 'birthday') {
-        return jsonResponse({ error: 'Theme must be default or birthday.' }, 400);
+      if (body.theme !== 'default' && body.theme !== 'birthday' && body.theme !== 'christmas') {
+        return jsonResponse({ error: 'Theme must be default, birthday, or christmas.' }, 400);
       }
       const response = await supabaseRequest('site_theme_settings?id=eq.1', {
         method: 'PATCH',

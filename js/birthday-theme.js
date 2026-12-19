@@ -28,6 +28,7 @@
   const birthdayAnonymousTitle = 'wish me<br><em style="font-style:italic;color:var(--yellow-dark)">Happy Birthday!</em>';
   const originalCopy = new WeakMap();
   const originalHeroCtaHref = new WeakMap();
+  let activeTheme = 'default';
   let isBirthdayTheme = false;
   let themeSyncInFlight = false;
   let themeWriteInProgress = false;
@@ -227,8 +228,8 @@
     select.id = 'bdSiteThemeSelect';
     select.className = 'birthday-theme-select';
     select.setAttribute('aria-describedby', 'bdSiteThemeHint');
-    select.innerHTML = '<option value="default">Default</option><option value="birthday">Birthday 🎂</option>';
-    select.value = isBirthdayTheme ? 'birthday' : 'default';
+    select.innerHTML = '<option value="default">Default</option><option value="birthday">Birthday 🎂</option><option value="christmas">Christmas &amp; New Year 🎄</option>';
+    select.value = activeTheme;
     select.addEventListener('change', async () => {
       const requestedTheme = select.value;
       const status = document.getElementById('bdSiteThemeStatus');
@@ -246,7 +247,7 @@
         if (status) status.textContent = 'Global theme updated for all visitors.';
       } catch (error) {
         console.error('Global theme update failed:', error);
-        select.value = isBirthdayTheme ? 'birthday' : 'default';
+        select.value = activeTheme;
         if (status) status.textContent = 'Could not save globally. Please try again.';
       } finally {
         themeWriteInProgress = false;
@@ -271,6 +272,7 @@
 
   function applyTheme(theme) {
     const enteringBirthday = theme === 'birthday' && !isBirthdayTheme;
+    activeTheme = theme;
     isBirthdayTheme = theme === 'birthday';
     if (isBirthdayTheme) {
       document.documentElement.dataset.birthdayTheme = 'true';
@@ -284,6 +286,7 @@
       document.getElementById('gifts')?.remove();
     }
 
+    window.setChristmasTheme?.(theme === 'christmas');
     applyBirthdayGiftCta();
     const hero = document.querySelector('.hero-sub');
     applyCopy(hero, birthdayHeroCopy, true);
@@ -294,7 +297,7 @@
     setBirthdayPfps();
     syncNavLinks();
     const select = document.getElementById('bdSiteThemeSelect');
-    if (select) select.value = isBirthdayTheme ? 'birthday' : 'default';
+    if (select) select.value = activeTheme;
     if (enteringBirthday) popBirthdayEntrance();
   }
 
@@ -305,7 +308,7 @@
       const result = await window.breduckApi('site-theme-read');
       if (result?.error) throw new Error(result.error.message || 'Could not read the global theme.');
       const theme = Array.isArray(result) ? result[0]?.theme : undefined;
-      if (theme !== 'default' && theme !== 'birthday') {
+      if (theme !== 'default' && theme !== 'birthday' && theme !== 'christmas') {
         throw new Error('The global theme setting is missing or invalid.');
       }
       themeSyncErrorReported = false;
@@ -331,7 +334,7 @@
       const observer = new MutationObserver(() => {
         if (!document.getElementById('about')) return;
         observer.disconnect();
-        applyTheme(isBirthdayTheme ? 'birthday' : 'default');
+        applyTheme(activeTheme);
         syncAdminThemeControl();
       });
       observer.observe(portfolioRoot, { childList: true });
