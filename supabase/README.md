@@ -10,10 +10,12 @@ The website calls the already-deployed `ai-proxy` and `admin-actions` Edge Funct
    supabase login
    supabase link --project-ref fnkqhzlqyywxqbeqgqfn
    ```
-3. Apply database changes for rate limits, atomic like counts, and the globally shared site theme. Anonymous message submissions use the existing `submit_anon_message` RPC:
+3. Apply database changes for rate limits, atomic like counts, the globally shared site theme, and replies on the secret page. Anonymous message submissions use the existing `submit_anon_message` RPC:
    ```sh
    supabase db push --remote
    ```
+
+The `#secret` page is an unlisted route, not a password-protected area. Anyone with its link can view and submit replies; do not use it for sensitive messages.
 4. Deploy the admin function after changing its source:
    ```sh
    supabase functions deploy admin-actions --remote=fnkqhzlqyywxqbeqgqfn --use-api --no-verify-jwt

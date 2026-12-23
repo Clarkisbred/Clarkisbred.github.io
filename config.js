@@ -39,6 +39,16 @@ window.breduckApi = async function(action, payload, adminPassword) {
       p_message: payload.message,
       p_visitor_id: payload.visitorId
     });
+  } else if (action === 'secret-replies-read') {
+    endpoint = config.SUPABASE_URL + '/rest/v1/secret_replies?select=id,message,created_at&order=created_at.desc&limit=50';
+    method = 'GET';
+    delete headers['Content-Type'];
+  } else if (action === 'secret-reply-submit') {
+    endpoint = config.SUPABASE_URL + '/rest/v1/rpc/submit_secret_reply';
+    body = JSON.stringify({
+      p_message: payload.message,
+      p_visitor_id: payload.visitorId
+    });
   } else if (action === 'like-message') {
     endpoint = config.SUPABASE_URL + '/rest/v1/rpc/set_anon_message_like';
     body = JSON.stringify({
@@ -67,7 +77,7 @@ window.breduckApi = async function(action, payload, adminPassword) {
     method,
     headers,
     body,
-    cache: action === 'site-theme-read' ? 'no-store' : 'default',
+    cache: action === 'site-theme-read' || action === 'secret-replies-read' ? 'no-store' : 'default',
   });
   const text = await response.text();
   let result;

@@ -295,6 +295,29 @@
       </div>
     </article>
     </div>
+    <section class="secret-replies" aria-labelledby="secret-replies-title">
+      <header class="secret-replies-heading">
+        <p class="secret-poem-kicker">A little space for your words</p>
+        <h2 id="secret-replies-title">Write back, Auclair</h2>
+        <p>The poem is for you. Leave a note here, and it will stay with these memories.</p>
+      </header>
+      <form class="secret-reply-form" id="secret-reply-form">
+        <label for="secret-reply-message">Your reply</label>
+        <textarea id="secret-reply-message" name="message" rows="4" maxlength="280" placeholder="What memory makes you smile?" required></textarea>
+        <div class="secret-reply-form-footer">
+          <span>280 characters max</span>
+          <button type="submit" id="secret-reply-submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            <span>Leave a reply</span>
+          </button>
+        </div>
+      </form>
+      <p class="secret-reply-status" id="secret-reply-status" role="status" aria-live="polite">Loading replies…</p>
+      <ol class="secret-reply-list" id="secret-reply-list" aria-live="polite"></ol>
+    </section>
     <section class="secret-memories" aria-labelledby="secret-memories-title">
       <header class="secret-memories-heading">
         <div>
