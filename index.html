@@ -247,7 +247,29 @@
 <main id="secret-poem" aria-labelledby="secret-greeting-title">
   <div class="secret-snowfall" aria-hidden="true"></div>
   <div class="secret-poem-wrap">
-    <a class="secret-poem-back" href="/">← BreDuck</a>
+    <div class="secret-poem-topbar">
+      <a class="secret-poem-back" href="/">← BreDuck</a>
+      <div class="secret-music-control">
+        <button id="secret-music-toggle" type="button" aria-label="Play background music" aria-pressed="false">
+          <svg class="secret-music-icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <svg class="secret-music-icon-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+        <p id="secret-music-track" aria-live="polite">
+          <span class="secret-music-title">Katzen Blut</span>
+          <span class="secret-music-artist">Shin Giwon · Tap to listen</span>
+        </p>
+        <audio id="secret-music-deck-one" preload="metadata"></audio>
+        <audio id="secret-music-deck-two" preload="metadata"></audio>
+      </div>
+    </div>
     <header class="secret-poem-greeting">
       <div class="secret-poem-mascot secret-poem-mascot-breduck">
         <img src="BreDuck.png" alt="BreDuck" />

@@ -47,6 +47,211 @@
     memory.style.setProperty('--photo-rotation', `${(Math.random() * 4 - 2).toFixed(2)}deg`);
   });
 
+  const musicToggle = document.getElementById('secret-music-toggle');
+  if (musicToggle) {
+    const musicTracks = [
+      { title: 'Katzen Blut', artist: 'Shin Giwon', src: 'audio/katzen-blut.mp3' },
+      { title: 'Love Letter', artist: 'Anthony Lazaro & Sarah Kang', src: 'audio/love-letter.mp3' },
+      { title: 'Maps in French', artist: 'Anthony Lazaro & Scott & Lila', src: 'audio/maps-in-french.mp3' },
+    ];
+    const musicDecks = [
+      document.getElementById('secret-music-deck-one'),
+      document.getElementById('secret-music-deck-two'),
+    ];
+    const musicTitle = document.querySelector('.secret-music-title');
+    const musicArtist = document.querySelector('.secret-music-artist');
+    const MUSIC_VOLUME = 0.12;
+    const CROSSFADE_MS = 3500;
+    let activeDeckIndex = 0;
+    let currentTrackIndex = 0;
+    let musicStarted = false;
+    let musicMuted = true;
+    let isStartingMusic = false;
+    let transitionPending = false;
+    let transition = null;
+    let fadeFrame = 0;
+
+    musicDecks.forEach((deck) => {
+      deck.preload = 'metadata';
+      deck.volume = 0;
+    });
+
+    function updateMusicLabel(subtitle) {
+      const track = musicTracks[currentTrackIndex];
+      musicTitle.textContent = track.title;
+      musicArtist.textContent = `${track.artist} · ${subtitle}`;
+    }
+
+    function updateMusicButton() {
+      const isAudible = musicStarted && !musicMuted;
+      musicToggle.setAttribute('aria-pressed', String(isAudible));
+      musicToggle.setAttribute(
+        'aria-label',
+        isStartingMusic
+          ? 'Starting background music'
+          : !musicStarted
+            ? 'Play background music'
+            : musicMuted
+              ? 'Unmute background music'
+              : 'Mute background music',
+      );
+      musicToggle.disabled = isStartingMusic;
+    }
+
+    function applyMusicVolumes() {
+      const gains = [0, 0];
+      if (transition) {
+        const progress = Math.min(1, (performance.now() - transition.startedAt) / transition.duration);
+        gains[transition.fromDeck] = 1 - progress;
+        gains[transition.toDeck] = progress;
+      } else if (musicStarted) {
+        gains[activeDeckIndex] = 1;
+      }
+
+      musicDecks.forEach((deck, index) => {
+        deck.volume = musicMuted ? 0 : MUSIC_VOLUME * gains[index];
+      });
+    }
+
+    function finishTransition(fade) {
+      if (transition !== fade) return;
+      musicDecks[fade.fromDeck].pause();
+      musicDecks[fade.fromDeck].removeAttribute('src');
+      musicDecks[fade.fromDeck].load();
+      activeDeckIndex = fade.toDeck;
+      currentTrackIndex = fade.trackIndex;
+      transition = null;
+      applyMusicVolumes();
+      updateMusicLabel('Now playing · soft volume');
+    }
+
+    function animateTransition(now) {
+      if (!transition) return;
+      const progress = Math.min(1, (now - transition.startedAt) / transition.duration);
+      applyMusicVolumes();
+      if (progress >= 1) {
+        finishTransition(transition);
+        return;
+      }
+      fadeFrame = window.requestAnimationFrame(animateTransition);
+    }
+
+    async function startNextTrack() {
+      if (!musicStarted || transition || transitionPending) return;
+      transitionPending = true;
+
+      const fromDeck = activeDeckIndex;
+      const toDeck = 1 - activeDeckIndex;
+      const nextTrackIndex = (currentTrackIndex + 1) % musicTracks.length;
+      const incomingDeck = musicDecks[toDeck];
+      incomingDeck.pause();
+      incomingDeck.src = musicTracks[nextTrackIndex].src;
+      incomingDeck.currentTime = 0;
+      incomingDeck.volume = 0;
+      incomingDeck.load();
+
+      try {
+        await incomingDeck.play();
+      } catch (error) {
+        transitionPending = false;
+        console.error('Unable to play the next poem soundtrack:', error);
+        musicArtist.textContent = `${musicTracks[currentTrackIndex].artist} · Could not load the next song`;
+        return;
+      }
+
+      transitionPending = false;
+      if (!musicStarted) {
+        incomingDeck.pause();
+        return;
+      }
+
+      transition = {
+        fromDeck,
+        toDeck,
+        trackIndex: nextTrackIndex,
+        startedAt: performance.now(),
+        duration: CROSSFADE_MS,
+      };
+      applyMusicVolumes();
+      window.cancelAnimationFrame(fadeFrame);
+      fadeFrame = window.requestAnimationFrame(animateTransition);
+    }
+
+    musicDecks.forEach((deck, index) => {
+      deck.addEventListener('timeupdate', () => {
+        if (index !== activeDeckIndex || transition || transitionPending || !musicStarted) return;
+        if (Number.isFinite(deck.duration) && deck.duration - deck.currentTime <= CROSSFADE_MS / 1000) {
+          startNextTrack();
+        }
+      });
+      deck.addEventListener('ended', () => {
+        if (index === activeDeckIndex && musicStarted && !transition) startNextTrack();
+      });
+      deck.addEventListener('error', () => {
+        if (index !== activeDeckIndex || transition || !musicStarted) return;
+        console.error('Poem soundtrack playback failed:', deck.error);
+        musicStarted = false;
+        musicMuted = true;
+        updateMusicButton();
+        updateMusicLabel('Playback issue · tap to retry');
+      });
+    });
+
+    musicToggle.addEventListener('click', async () => {
+      if (isStartingMusic) return;
+
+      if (musicStarted) {
+        musicMuted = !musicMuted;
+        applyMusicVolumes();
+        updateMusicButton();
+        updateMusicLabel(musicMuted ? 'Muted' : 'Now playing · soft volume');
+        return;
+      }
+
+      isStartingMusic = true;
+      updateMusicButton();
+      updateMusicLabel('Starting…');
+      const firstDeck = musicDecks[activeDeckIndex];
+      firstDeck.src = musicTracks[currentTrackIndex].src;
+      firstDeck.load();
+
+      try {
+        await firstDeck.play();
+        musicStarted = true;
+        musicMuted = false;
+        applyMusicVolumes();
+        updateMusicLabel('Now playing · soft volume');
+      } catch (error) {
+        console.error('Unable to start the poem soundtrack:', error);
+        updateMusicLabel('Tap to retry playback');
+      } finally {
+        isStartingMusic = false;
+        updateMusicButton();
+      }
+    });
+
+    function stopMusicForRouteChange() {
+      window.cancelAnimationFrame(fadeFrame);
+      transition = null;
+      transitionPending = false;
+      musicDecks.forEach((deck) => {
+        deck.pause();
+        deck.removeAttribute('src');
+        deck.load();
+      });
+      activeDeckIndex = 0;
+      currentTrackIndex = 0;
+      musicStarted = false;
+      musicMuted = true;
+      updateMusicButton();
+      updateMusicLabel('Tap to listen');
+    }
+
+    updateMusicButton();
+    updateMusicLabel('Tap to listen');
+    musicToggle.addEventListener('secret-route-exit', stopMusicForRouteChange);
+  }
+
   let loadSecretReplies = null;
   const replyForm = document.getElementById('secret-reply-form');
   if (replyForm) {
@@ -190,6 +395,8 @@
     if (isSecretRoute) {
       window.scrollTo(0, 0);
       if (loadSecretReplies) loadSecretReplies();
+    } else if (musicToggle) {
+      musicToggle.dispatchEvent(new Event('secret-route-exit'));
     }
   }
 
