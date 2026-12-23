@@ -245,6 +245,7 @@
 </section>
 
 <main id="secret-poem" aria-labelledby="secret-greeting-title">
+  <div class="secret-snowfall" aria-hidden="true"></div>
   <div class="secret-poem-wrap">
     <a class="secret-poem-back" href="/">← BreDuck</a>
     <header class="secret-poem-greeting">
@@ -265,19 +266,15 @@
         <img src="shrimpy.jpg" alt="Shrimpy" />
       </div>
     </header>
-    <section class="secret-memories" aria-labelledby="secret-memories-title">
-      <header class="secret-memories-heading">
-        <div>
-          <p class="secret-poem-kicker">Little moments, kept close</p>
-          <h2 id="secret-memories-title">A decade of memories</h2>
-        </div>
-        <svg class="secret-memories-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z" />
-          <circle cx="12" cy="13" r="3" />
-        </svg>
-      </header>
-      <div class="secret-memory-gallery"></div>
-    </section>
+    <div class="secret-poem-stage">
+      <aside class="secret-photo-flanks" aria-hidden="true">
+        <figure class="secret-side-memory"><img src="1.png" alt="" loading="lazy" decoding="async"><figcaption>01</figcaption></figure>
+        <figure class="secret-side-memory"><img src="4.png" alt="" loading="lazy" decoding="async"><figcaption>04</figcaption></figure>
+        <figure class="secret-side-memory"><img src="7.png" alt="" loading="lazy" decoding="async"><figcaption>07</figcaption></figure>
+        <figure class="secret-side-memory"><img src="10.png" alt="" loading="lazy" decoding="async"><figcaption>10</figcaption></figure>
+        <figure class="secret-side-memory"><img src="13.png" alt="" loading="lazy" decoding="async"><figcaption>13</figcaption></figure>
+        <figure class="secret-side-memory"><img src="16.png" alt="" loading="lazy" decoding="async"><figcaption>16</figcaption></figure>
+      </aside>
     <article class="secret-poem-card">
       <header class="secret-poem-header">
         <p class="secret-poem-kicker">A thank-you, for all these years</p>
@@ -297,6 +294,21 @@
         <p class="secret-poem-ending">My oldest friend.<br>Still.<br>Always.</p>
       </div>
     </article>
+    </div>
+    <section class="secret-memories" aria-labelledby="secret-memories-title">
+      <header class="secret-memories-heading">
+        <div>
+          <p class="secret-poem-kicker">Little moments, kept close</p>
+          <h2 id="secret-memories-title">A decade of memories</h2>
+          <p class="secret-memories-note">Nineteen snapshots from all the years we grew up side by side.</p>
+        </div>
+        <svg class="secret-memories-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+      </header>
+      <div class="secret-memory-gallery"></div>
+    </section>
   </div>
 </main>
 

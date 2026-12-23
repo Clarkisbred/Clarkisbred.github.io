@@ -9,6 +9,7 @@ const runtimeAssets = [
   'BreDuck.png',
   'BreDucko.png',
   'shrimpy.jpg',
+  ...Array.from({ length: 19 }, (_, index) => `${index + 1}.png`),
   'css',
   'js',
 ];
