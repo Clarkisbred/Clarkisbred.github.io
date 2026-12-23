@@ -39,22 +39,31 @@ menuBackdrop.addEventListener('click', closeMenu); mobileLinks.forEach(l => l.ad
 
 const html = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
-const ball = document.getElementById('toggle-ball');
 const label = document.getElementById('theme-label');
+const themeToggles = [toggle, document.getElementById('secret-theme-toggle')].filter(Boolean);
+const themeBalls = [document.getElementById('toggle-ball'), document.getElementById('secret-toggle-ball')].filter(Boolean);
+const themeLabels = [label, document.getElementById('secret-theme-label')].filter(Boolean);
 const saved = localStorage.getItem('breduck-theme') || 'light';
 applyTheme(saved);
 
 function applyTheme(t) {
   html.setAttribute('data-theme', t);
-  ball.innerHTML = t === 'dark'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486A9 9 0 1 1 11.514 3.015a.75.75 0 0 0 .45.45 6.75 6.75 0 0 0 8.57 8.57.75.75 0 0 0 .45.45"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.42 1.42"/><path d="m17.65 17.65 1.42 1.42"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.35 17.65-1.42 1.42"/><path d="m19.07 4.93-1.42 1.42"/></svg>';
-  label.textContent = t === 'dark' ? 'Dark' : 'Light';
+  themeBalls.forEach(ball => {
+    ball.innerHTML = t === 'dark'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486A9 9 0 1 1 11.514 3.015a.75.75 0 0 0 .45.45 6.75 6.75 0 0 0 8.57 8.57.75.75 0 0 0 .45.45"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.42 1.42"/><path d="m17.65 17.65 1.42 1.42"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.35 17.65-1.42 1.42"/><path d="m19.07 4.93-1.42 1.42"/></svg>';
+  });
+  themeLabels.forEach(themeLabel => {
+    themeLabel.textContent = t === 'dark' ? 'Dark' : 'Light';
+  });
+  themeToggles.forEach(themeToggle => {
+    themeToggle.setAttribute('aria-pressed', String(t === 'dark'));
+  });
   localStorage.setItem('breduck-theme', t);
 }
-toggle.addEventListener('click', () => {
+themeToggles.forEach(themeToggle => themeToggle.addEventListener('click', () => {
   applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-});
+}));
 
 const reveals = document.querySelectorAll('.reveal');
 const obs = new IntersectionObserver(entries => {
