@@ -41,9 +41,9 @@
   }
 
   document.querySelectorAll('.secret-side-memory').forEach((memory) => {
-    memory.style.setProperty('--float-delay', `${(-Math.random() * 6).toFixed(2)}s`);
-    memory.style.setProperty('--float-duration', `${(7 + Math.random() * 4).toFixed(2)}s`);
-    memory.style.setProperty('--float-distance', `${(5 + Math.random() * 5).toFixed(2)}px`);
+    memory.style.setProperty('--float-delay', `${(-Math.random() * 10).toFixed(2)}s`);
+    memory.style.setProperty('--float-duration', `${(12 + Math.random() * 6).toFixed(2)}s`);
+    memory.style.setProperty('--float-distance', `${(7 + Math.random() * 5).toFixed(2)}px`);
     memory.style.setProperty('--photo-rotation', `${(Math.random() * 4 - 2).toFixed(2)}deg`);
   });
 
