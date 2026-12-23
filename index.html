@@ -4,11 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BreDuck</title>
+<script>
+  if (window.location.hash === '#secret') document.documentElement.classList.add('secret-poem-route');
+</script>
 <link rel="icon" type="image/png" href="BreDuck.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/birthday-theme.css">
 <link rel="stylesheet" href="css/christmas-theme.css">
+<link rel="stylesheet" href="css/secret-poem.css">
 </head>
 <body>
 
@@ -240,6 +244,34 @@
   </div>
 </section>
 
+<main id="secret-poem" aria-labelledby="secret-poem-title">
+  <div class="secret-poem-wrap">
+    <a class="secret-poem-back" href="/">← BreDuck</a>
+    <article class="secret-poem-card">
+      <header class="secret-poem-header">
+        <p class="secret-poem-kicker">A thank-you, for twelve years</p>
+        <h1 id="secret-poem-title">For Auclair</h1>
+      </header>
+      <div class="secret-poem-verses">
+        <p class="secret-poem-opening">Twelve years old<br>and the days started to be simpler<br>with her presence.</p>
+        <p>In grade six there was her.</p>
+        <p>So small, yet somehow carrying a ton.<br>She had this familiar little look whenever the smallest things bothered her,<br>as if whining and fussing out of them was her own way of making everything feel lighter.</p>
+        <p>We endured in the same chaotic years,<br>the kind of chaos that stretched into decades.</p>
+        <p>She could trip over absolutely nothing,<br>nothing at all,<br>Lose her grip on the things she carried,<br>Bump into the same doorframe,<br>even after passing it countless times.</p>
+        <p>Somehow,<br>Some way, she always found a way to turn those little mishaps<br>into something else.<br>into things that we still chuckle about today.</p>
+        <p>She would say the obvious,<br>ask the questions that nobody else would.<br>Simply being present would make an otherwise ordinary day,<br>be easier as well.</p>
+        <p>Time moved.<br>Schools<br>as cities growing,<br>new homes.</p>
+        <p>However,<br>She were always be a part of our tale.</p>
+        <p>Even today, with new faces in different universities,<br>I can still hear that same whining over the phone.<br>I can still see her hitting something over while half asleep.</p>
+        <p>Twelve years hasn't truly broke what was formed between us.<br>She may not have to be the brightest in a room.<br>All she had to be was herself;<br>a little bit messy and a bit soft headed,<br>but remaining steady in the truly important things.<br>A friend that will forget where you left your phone,<br>but will never fail to remember,<br>the way you believed that nobody saw of her.</p>
+        <p>I am thankful for the friend<br>that greeted me at twelve,<br>continued to appear through all of the clumsy decade that came after.<br>I am thankful for your little stumbles and sighs,<br>and the simple and pure silly friendship<br>that never wanted to be anything other than what it was.</p>
+        <p>She is the longest lasting friend<br>I use friends to determine the passage of time.<br>She helped make growing up<br>not as alone as it could have been.</p>
+        <p class="secret-poem-ending">My oldest friend.<br>Still.</p>
+      </div>
+    </article>
+  </div>
+</main>
+
 <footer>
   <a href="#" class="footer-logo"><span class="footer-pfp"><img id="footer-pfp-img" alt="BreDuck" /></span> BreDuck</a>
   <p class="footer-copy">© 2025 BreDuck · Clark Hilario — All quacks reserved.</p>
@@ -443,5 +475,6 @@
 <script type="module" src="js/birthday-theme.js"></script>
 <script type="module" src="js/christmas-theme.js"></script>
 <script type="module" src="/src/main.jsx"></script>
+<script src="js/secret-poem.js"></script>
 </body>
 </html>
