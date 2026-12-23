@@ -47,6 +47,7 @@
     memory.style.setProperty('--photo-rotation', `${(Math.random() * 4 - 2).toFixed(2)}deg`);
   });
 
+  let startSecretMusic = null;
   const musicToggle = document.getElementById('secret-music-toggle');
   if (musicToggle) {
     const musicTracks = [
@@ -65,7 +66,7 @@
     let activeDeckIndex = 0;
     let currentTrackIndex = 0;
     let musicStarted = false;
-    let musicMuted = true;
+    let musicMuted = false;
     let isStartingMusic = false;
     let transitionPending = false;
     let transition = null;
@@ -83,14 +84,13 @@
     }
 
     function updateMusicButton() {
-      const isAudible = musicStarted && !musicMuted;
-      musicToggle.setAttribute('aria-pressed', String(isAudible));
+      musicToggle.setAttribute('aria-pressed', String(musicMuted));
       musicToggle.setAttribute(
         'aria-label',
         isStartingMusic
           ? 'Starting background music'
           : !musicStarted
-            ? 'Play background music'
+            ? 'Start background music'
             : musicMuted
               ? 'Unmute background music'
               : 'Mute background music',
@@ -197,37 +197,50 @@
       });
     });
 
-    musicToggle.addEventListener('click', async () => {
-      if (isStartingMusic) return;
-
-      if (musicStarted) {
-        musicMuted = !musicMuted;
-        applyMusicVolumes();
-        updateMusicButton();
-        updateMusicLabel(musicMuted ? 'Muted' : 'Now playing · soft volume');
-        return;
-      }
-
+    async function startMusic() {
+      if (isStartingMusic || musicStarted) return;
       isStartingMusic = true;
+      musicMuted = false;
       updateMusicButton();
-      updateMusicLabel('Starting…');
+      updateMusicLabel('Starting automatically…');
       const firstDeck = musicDecks[activeDeckIndex];
-      firstDeck.src = musicTracks[currentTrackIndex].src;
-      firstDeck.load();
+      if (!firstDeck.getAttribute('src')) {
+        firstDeck.src = musicTracks[currentTrackIndex].src;
+        firstDeck.load();
+      }
+      firstDeck.volume = MUSIC_VOLUME;
 
       try {
         await firstDeck.play();
         musicStarted = true;
-        musicMuted = false;
         applyMusicVolumes();
         updateMusicLabel('Now playing · soft volume');
       } catch (error) {
-        console.error('Unable to start the poem soundtrack:', error);
-        updateMusicLabel('Tap to retry playback');
+        if (error.name !== 'NotAllowedError') {
+          console.error('Unable to start the poem soundtrack:', error);
+        }
+        updateMusicLabel(error.name === 'NotAllowedError'
+          ? 'Tap to start · soft volume'
+          : 'Tap to retry playback');
       } finally {
         isStartingMusic = false;
         updateMusicButton();
       }
+    }
+
+    startSecretMusic = startMusic;
+
+    musicToggle.addEventListener('click', () => {
+      if (isStartingMusic) return;
+      if (!musicStarted) {
+        startMusic();
+        return;
+      }
+
+      musicMuted = !musicMuted;
+      applyMusicVolumes();
+      updateMusicButton();
+      updateMusicLabel(musicMuted ? 'Muted' : 'Now playing · soft volume');
     });
 
     function stopMusicForRouteChange() {
@@ -394,6 +407,7 @@
     document.title = isSecretRoute ? 'For Auclair · BreDuck' : originalTitle;
     if (isSecretRoute) {
       window.scrollTo(0, 0);
+      if (startSecretMusic) startSecretMusic();
       if (loadSecretReplies) loadSecretReplies();
     } else if (musicToggle) {
       musicToggle.dispatchEvent(new Event('secret-route-exit'));
