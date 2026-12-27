@@ -197,6 +197,10 @@ body.christmas-theme .christmas-gift-card:nth-child(3) {
   border-top-color: var(--facts-border);
 }
 
+body.christmas-theme .christmas-gift-card:nth-child(4) {
+  border-top-color: #1678c8;
+}
+
 body.christmas-theme .christmas-gift-card h3::before {
   margin-right: 0.5rem;
   content: '🎁';

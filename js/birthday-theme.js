@@ -6,6 +6,7 @@
     { name: 'GCash', image: 'js/images/GCASH.png' },
     { name: 'MariBank', image: 'js/images/MARIBANK.png' },
     { name: 'BPI', image: 'js/images/BPI.png' },
+    { name: 'PayPal', image: 'js/images/PAYPAL.png' },
   ];
   const BIRTHDAY_CONFETTI = ['🎉', '✨', '🎂', '🎈', '🦆', '🎁', '🥳', '⭐', '🎊', '💖'];
   const CHRISTMAS_CONFETTI = ['🎄', '🎁', '❄️', '☃️', '🦌', '⭐', '✨', '🎅', '🔔', '🛷'];

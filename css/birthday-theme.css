@@ -324,7 +324,7 @@ body.birthday-theme .facts-grid {
 
 .birthday-gift-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.8rem;
   margin-top: 2.2rem;
   padding: 1.2rem 0.5rem;
@@ -341,19 +341,24 @@ body.birthday-theme .facts-grid {
 }
 
 .birthday-gift-card:nth-child(1) {
-  --fan-x: 0.75rem;
-  transform: translateX(var(--fan-x)) rotate(-4deg) translateY(0.35rem);
+  --fan-x: 0.55rem;
+  transform: translateX(var(--fan-x)) rotate(-3deg) translateY(0.35rem);
 }
 
 .birthday-gift-card:nth-child(2) {
   z-index: 1;
-  --fan-x: 0;
-  transform: translateY(-0.2rem);
+  --fan-x: 0.15rem;
+  transform: translateX(var(--fan-x)) rotate(-1deg) translateY(-0.2rem);
 }
 
 .birthday-gift-card:nth-child(3) {
-  --fan-x: -0.75rem;
-  transform: translateX(var(--fan-x)) rotate(4deg) translateY(0.35rem);
+  --fan-x: -0.15rem;
+  transform: translateX(var(--fan-x)) rotate(1deg) translateY(-0.2rem);
+}
+
+.birthday-gift-card:nth-child(4) {
+  --fan-x: -0.55rem;
+  transform: translateX(var(--fan-x)) rotate(3deg) translateY(0.35rem);
 }
 
 .birthday-gift-card:hover {
